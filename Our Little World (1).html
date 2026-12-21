@@ -1,0 +1,3197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Our Little World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <style>
+    :root {
+      --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+      --font-sans: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --glass-bg: rgba(18, 13, 10, 0.62);
+      --glass-strong: rgba(15, 11, 9, 0.86);
+      --glass-border: rgba(255, 235, 212, 0.16);
+      --accent: #d89866;
+      --accent-hover: #e5aa79;
+      --accent-ink: #17100c;
+      --text-main: #fbf4ea;
+      --text-soft: #cbb8a6;
+      --text-muted: #988677;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #140f0c;
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    .font-serif-title {
+      font-family: var(--font-serif);
+    }
+
+    /* Full-screen 3D Canvas */
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Glass Surfaces */
+    .glass-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .glass-modal {
+      background: var(--glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68);
+    }
+
+    /* Pill Buttons */
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 236, 214, 0.16);
+      background: rgba(24, 18, 14, 0.66);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .pill-btn:hover:not(:disabled) {
+      background: rgba(42, 31, 24, 0.85);
+      border-color: rgba(232, 185, 140, 0.42);
+    }
+
+    .pill-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 20px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 236, 214, 0.18);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 236, 214, 0.3);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 236, 214, 0.16);
+      background: rgba(10, 8, 6, 0.56);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--accent);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Top HUD */
+    #top-hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    #top-hud > * {
+      pointer-events: auto;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e5b567;
+      flex-shrink: 0;
+    }
+
+    .status-dot.connected {
+      background: #4fd18b;
+      box-shadow: 0 0 8px rgba(79, 209, 139, 0.65);
+    }
+
+    .status-divider {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .hud-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Toast Message */
+    #toast-banner {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--text-main);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* Sit / Stand Prompt */
+    #sit-prompt {
+      position: fixed;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+    }
+
+    /* Bottom Controls */
+    #bottom-hud {
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    #bottom-hud > * {
+      pointer-events: auto;
+    }
+
+    /* Touch Joystick */
+    #joystick-zone {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: rgba(18, 13, 10, 0.48);
+      border: 1px solid rgba(255, 236, 214, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      flex-shrink: 0;
+      touch-action: none;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: rgba(216, 152, 102, 0.88);
+      border: 2px solid rgba(255, 245, 232, 0.65);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .bottom-center-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      max-width: 640px;
+    }
+
+    #couple-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .movement-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .helper-hint {
+      font-size: 11px;
+      color: rgba(251, 244, 234, 0.72);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      #joystick-zone {
+        width: 96px;
+        height: 96px;
+      }
+      #joystick-knob {
+        width: 38px;
+        height: 38px;
+        margin-left: -19px;
+        margin-top: -19px;
+      }
+      .pill-btn {
+        padding: 7px 11px;
+        font-size: 11px;
+        min-height: 34px;
+      }
+    }
+
+    /* Overlays & Modals */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(8, 6, 5, 0.74);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      touch-action: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 26px;
+      padding: 24px;
+      max-height: 88vh;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .modal-card.wide {
+      max-width: 580px;
+    }
+
+    .modal-card::-webkit-scrollbar,
+    .scroll-area::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .modal-card::-webkit-scrollbar-thumb,
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(255, 224, 192, 0.22);
+      border-radius: 999px;
+    }
+
+    .eyebrow {
+      font-size: 10px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.26em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .modal-body {
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-soft);
+      margin-bottom: 18px;
+    }
+
+    .close-link {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      color: var(--text-soft);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .close-link:hover {
+      color: var(--text-main);
+    }
+
+    /* Chat Drawer */
+    #chat-drawer {
+      position: fixed;
+      right: 12px;
+      bottom: 84px;
+      z-index: 30;
+      width: min(360px, calc(100vw - 24px));
+      height: min(410px, 56vh);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      touch-action: auto;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 236, 214, 0.12);
+    }
+
+    #chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+      margin-bottom: 10px;
+    }
+
+    .chat-bubble {
+      padding: 8px 12px;
+      border-radius: 14px;
+      max-width: 85%;
+      font-size: 12px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    .chat-bubble.mine {
+      align-self: flex-end;
+      background: rgba(216, 152, 102, 0.24);
+      border: 1px solid rgba(216, 152, 102, 0.42);
+      color: var(--text-main);
+    }
+
+    .chat-bubble.theirs {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 236, 214, 0.12);
+      color: var(--text-main);
+    }
+
+    .chat-sender {
+      font-size: 10px;
+      color: var(--accent);
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Love Board Quote Box */
+    .quote-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 236, 214, 0.12);
+      margin-bottom: 16px;
+    }
+
+    .quote-heading {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .quote-date {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .quote-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #efe2d4;
+    }
+
+    .photo-frame-box {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 236, 214, 0.16);
+      background: rgba(0, 0, 0, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .photo-frame-box img,
+    .photo-frame-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .info-card {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 236, 214, 0.1);
+      font-size: 12px;
+    }
+
+    .error-msg {
+      font-size: 12px;
+      color: #f39b86;
+      min-height: 18px;
+      margin-top: 8px;
+    }
+
+    .row-gap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .flex-1 {
+      flex: 1 1 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Screen 3D World -->
+  <div id="canvas-wrap"></div>
+
+  <!-- Top HUD -->
+  <header id="top-hud" class="hidden">
+    <div class="glass-panel status-chip">
+      <span id="conn-dot" class="status-dot"></span>
+      <span id="conn-label">Connecting</span>
+      <span class="status-divider"></span>
+      <span id="partner-label">Waiting for partner</span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-time" type="button" class="pill-btn">Time: Auto</button>
+      <button id="btn-photobooth" type="button" class="pill-btn">Photo Booth</button>
+      <button id="btn-gamebooth" type="button" class="pill-btn">Game Booth</button>
+      <button id="btn-audio" type="button" class="pill-btn">Sound: Off</button>
+      <button id="btn-board" type="button" class="pill-btn">Love Board</button>
+      <button id="btn-memories" type="button" class="pill-btn">Memories</button>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="glass-panel hidden"></div>
+
+  <!-- Sit / Stand Prompt -->
+  <div id="sit-prompt" class="hidden">
+    <button id="btn-sit-stand" type="button" class="primary-btn" style="padding: 8px 18px; font-size: 12px;">
+      Sit on Bench
+    </button>
+  </div>
+
+  <!-- Chat Drawer -->
+  <aside id="chat-drawer" class="glass-panel hidden">
+    <div class="chat-header">
+      <span style="font-size: 12px; font-weight: 500; letter-spacing: 0.04em;">Private Chat</span>
+      <button id="close-chat-btn" type="button" class="close-link" style="position: static; padding: 2px 6px;">Close</button>
+    </div>
+    <div id="chat-messages" class="scroll-area"></div>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" class="field-input" placeholder="Write a message..." autocomplete="off" />
+      <button type="submit" class="primary-btn" style="padding: 9px 14px; font-size: 12px;">Send</button>
+    </form>
+  </aside>
+
+  <!-- Bottom Controls -->
+  <footer id="bottom-hud" class="hidden">
+    <div id="joystick-zone" aria-label="Move joystick">
+      <div id="joystick-knob"></div>
+    </div>
+
+    <div class="bottom-center-stack">
+      <!-- Shown only when partner is present in the room -->
+      <div id="couple-actions-bar" class="hidden">
+        <button id="btn-sit-together" type="button" class="pill-btn">Sit Together</button>
+        <button id="btn-run-together" type="button" class="pill-btn">Run Together</button>
+        <button id="btn-hold-hands" type="button" class="pill-btn">Hold Hands</button>
+        <button id="btn-hug-together" type="button" class="pill-btn">Hug Together</button>
+      </div>
+
+      <div class="movement-bar">
+        <button id="btn-chat" type="button" class="pill-btn">Chat</button>
+        <button id="btn-voice" type="button" class="pill-btn">Voice: Off</button>
+        <button id="btn-sprint" type="button" class="pill-btn">Run: Off</button>
+      </div>
+
+      <p class="helper-hint">Drag to look around, joystick or WASD/Arrows to walk, tap bench to sit</p>
+    </div>
+
+    <div style="width: 12px; flex-shrink: 0;"></div>
+  </footer>
+
+  <!-- Access Code Gate Modal -->
+  <div id="gate-modal" class="overlay-backdrop">
+    <div class="glass-modal modal-card">
+      <p class="eyebrow">Private Coastal Sanctuary</p>
+      <h1 class="modal-title">Our Little World</h1>
+      <p class="modal-body">
+        Enter your personal access code to step onto the shore together.
+      </p>
+
+      <form id="gate-form">
+        <label for="access-code-input" style="display: block; font-size: 11px; color: var(--text-soft); margin-bottom: 6px;">
+          Access Code
+        </label>
+        <input
+          id="access-code-input"
+          type="password"
+          class="field-input"
+          placeholder="Enter access code"
+          autocomplete="off"
+        />
+
+        <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--text-soft); cursor: pointer;">
+          <input id="same-device-demo" type="checkbox" style="accent-color: var(--accent);" />
+          <span>Simulate partner on this device for solo preview</span>
+        </label>
+
+        <p id="gate-error" class="error-msg"></p>
+
+        <button type="submit" class="primary-btn" style="width: 100%; margin-top: 8px;">
+          Enter World
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Personalized Welcome Message Box -->
+  <div id="welcome-modal" class="overlay-backdrop hidden">
+    <div class="glass-modal modal-card">
+      <p class="eyebrow">November 13</p>
+      <h2 id="welcome-heading" class="modal-title">Welcome</h2>
+      <p id="welcome-message" class="modal-body"></p>
+      <button id="welcome-continue-btn" type="button" class="primary-btn" style="width: 100%;">
+        Step Onto the Beach
+      </button>
+    </div>
+  </div>
+
+  <!-- Love Board & Photo Frame Modal -->
+  <div id="board-modal" class="overlay-backdrop hidden">
+    <div class="glass-modal modal-card">
+      <button id="close-board-btn" type="button" class="close-link">Close</button>
+      <p class="eyebrow">Wooden Keepsake Board</p>
+      <h3 class="modal-title" style="font-size: 24px;">Our Little World</h3>
+
+      <div class="quote-box">
+        <div class="quote-heading">OUR LITTLE WORLD</div>
+        <div class="quote-date">NOVEMBER 13</div>
+        <p class="quote-text">
+          "Every wave brings a memory, every sunset tells our story. November 13 — the day our forever began."
+        </p>
+      </div>
+
+      <div class="photo-frame-box">
+        <img id="board-photo-preview" src="" alt="Couple photo" class="hidden" />
+        <span id="board-photo-placeholder" style="font-size: 12px; color: var(--text-muted); padding: 12px; text-align: center;">
+          Upload or capture a couple photo to display inside the wooden frame
+        </span>
+      </div>
+
+      <label class="secondary-btn" style="width: 100%; cursor: pointer;">
+        <span>Upload or Change Photo</span>
+        <input id="photo-upload-input" type="file" accept="image/*" class="hidden" />
+      </label>
+    </div>
+  </div>
+
+  <!-- Photo Booth Modal -->
+  <div id="photobooth-modal" class="overlay-backdrop hidden">
+    <div class="glass-modal modal-card wide">
+      <button id="close-photobooth-btn" type="button" class="close-link">Close</button>
+      <p class="eyebrow">Coastal Pavilion</p>
+      <h3 class="modal-title" style="font-size: 24px;">Photo Booth</h3>
+
+      <div class="row-gap" style="margin-bottom: 12px;">
+        <button id="pb-snap-3d" type="button" class="primary-btn" style="padding: 8px 14px; font-size: 12px;">
+          Capture 3D Scene
+        </button>
+        <button id="pb-toggle-cam" type="button" class="secondary-btn">
+          Use Live Camera
+        </button>
+        <button id="pb-take-cam" type="button" class="primary-btn hidden" style="padding: 8px 14px; font-size: 12px;">
+          Snap Camera Photo
+        </button>
+      </div>
+
+      <div class="photo-frame-box">
+        <video id="pb-video" autoplay playsinline muted class="hidden"></video>
+        <canvas id="pb-canvas" class="hidden"></canvas>
+        <img id="pb-preview" src="" alt="Captured snapshot" class="hidden" />
+        <span id="pb-placeholder" style="font-size: 12px; color: var(--text-muted); padding: 12px; text-align: center;">
+          Capture the 3D beach moment or open your camera to create a keepsake photo
+        </span>
+      </div>
+
+      <div class="row-gap">
+        <input id="pb-caption" type="text" class="field-input flex-1" value="Our Little World — November 13" placeholder="Caption..." />
+        <button id="pb-save-btn" type="button" class="primary-btn" style="padding: 10px 16px; font-size: 12px;">
+          Save to Board & Memories
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Booth (Couple Quiz) Modal -->
+  <div id="gamebooth-modal" class="overlay-backdrop hidden">
+    <div class="glass-modal modal-card wide">
+      <button id="close-gamebooth-btn" type="button" class="close-link">Close</button>
+      <p class="eyebrow">Couple Quiz</p>
+      <h3 class="modal-title" style="font-size: 24px;">Game Booth</h3>
+
+      <div class="info-card" style="margin-bottom: 14px;">
+        <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--accent); margin-bottom: 4px;">
+          Active Question
+        </div>
+        <p id="quiz-question-display" style="font-size: 13px; color: var(--text-main); margin-bottom: 4px;">
+          No question waiting right now. Write one below for your partner.
+        </p>
+        <p id="quiz-meta-display" style="font-size: 11px; color: var(--text-muted); margin-bottom: 10px;"></p>
+
+        <div id="quiz-choices-box" class="row-gap" style="margin-bottom: 10px;"></div>
+
+        <form id="quiz-answer-form" class="chat-form hidden">
+          <input id="quiz-answer-input" type="text" class="field-input" placeholder="Write your answer..." autocomplete="off" />
+          <button type="submit" class="primary-btn" style="padding: 9px 14px; font-size: 12px;">Answer</button>
+        </form>
+      </div>
+
+      <form id="quiz-ask-form" class="info-card" style="margin-bottom: 14px;">
+        <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.16em; color: var(--accent); margin-bottom: 8px;">
+          Ask a Question
+        </div>
+        <input id="quiz-ask-input" type="text" class="field-input" placeholder="Ask something sweet or fun..." style="margin-bottom: 8px;" />
+        <input id="quiz-choices-input" type="text" class="field-input" placeholder="Optional choices separated by commas (leave empty for open text)" style="margin-bottom: 8px;" />
+        <button type="submit" class="primary-btn" style="width: 100%; padding: 9px 14px; font-size: 12px;">
+          Send Question
+        </button>
+      </form>
+
+      <div>
+        <div style="font-size: 11px; color: var(--text-soft); margin-bottom: 6px;">
+          Answered Questions (<span id="quiz-count">0</span>)
+        </div>
+        <div id="quiz-history-list" class="list-stack"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Memory Corner Modal -->
+  <div id="memories-modal" class="overlay-backdrop hidden">
+    <div class="glass-modal modal-card">
+      <button id="close-memories-btn" type="button" class="close-link">Close</button>
+      <p class="eyebrow">Shared Keepsakes</p>
+      <h3 class="modal-title" style="font-size: 24px;">Memory Corner</h3>
+
+      <form id="memory-form" style="margin-bottom: 16px;">
+        <input id="memory-title" type="text" class="field-input" placeholder="Memory title (e.g., First sunset walk)" style="margin-bottom: 8px;" />
+        <textarea id="memory-note" rows="2" class="field-input" placeholder="Write a moment you want to keep forever..." style="margin-bottom: 8px; resize: vertical;"></textarea>
+        <button type="submit" class="primary-btn" style="width: 100%; padding: 9px 14px; font-size: 12px;">
+          Save Memory
+        </button>
+      </form>
+
+      <div id="memories-list" class="list-stack"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ROOM_ID = 'our-little-world-nov13';
+      const STORAGE_PREFIX = 'olw_v1_' + ROOM_ID + '_';
+      const ACCESS_MAP = {
+        zenox: { role: 'zenox', name: 'Zenox' },
+        habeeba: { role: 'habeeba', name: 'Habeeba' }
+      };
+
+      const state = {
+        role: null,
+        name: '',
+        entered: false,
+        demoPartner: false,
+        partnerPresent: false,
+        timeMode: 'auto', // 'auto' | 'day' | 'sunset' | 'night'
+        isSitting: false,
+        isSprinting: false,
+        holdHands: false,
+        hugTogether: false,
+        runTogether: false,
+        sitTogether: false,
+        chatOpen: false,
+        audioOn: false,
+        voiceOn: false,
+        photoUrl: '',
+        activeQuiz: null,
+        quizHistory: [],
+        memories: [],
+        messages: [],
+        lastHeartTime: 0
+      };
+
+      const localPos = {
+        pos: new THREE.Vector3(0.4, 0, 5.8),
+        rotY: Math.PI,
+        moving: false,
+        running: false
+      };
+
+      const remoteState = {
+        active: false,
+        pos: new THREE.Vector3(-0.5, 0, 5.8),
+        targetPos: new THREE.Vector3(-0.5, 0, 5.8),
+        rotY: Math.PI,
+        targetRotY: Math.PI,
+        moving: false,
+        running: false,
+        sitting: false,
+        holdHands: false,
+        hugTogether: false,
+        runTogether: false,
+        lastSeen: 0
+      };
+
+      // -------------------------------------------------------
+      // UTILITIES & STORAGE SYNC (BroadcastChannel + localStorage)
+      // -------------------------------------------------------
+      const bc = ('BroadcastChannel' in window) ? new BroadcastChannel(ROOM_ID) : null;
+
+      function escapeText(str) {
+        const div = document.createElement('div');
+        div.textContent = String(str || '');
+        return div.innerHTML;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast-banner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      function writeStore(key, value) {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+        } catch (_) {}
+        if (bc) {
+          try {
+            bc.postMessage({ type: key, payload: value, sender: state.role });
+          } catch (_) {}
+        }
+      }
+
+      function readStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function setConnectionStatus(connected, label) {
+        const dot = document.getElementById('conn-dot');
+        const txt = document.getElementById('conn-label');
+        dot.classList.toggle('connected', Boolean(connected));
+        txt.textContent = label;
+      }
+
+      function updatePartnerUI() {
+        const partnerLabel = document.getElementById('partner-label');
+        const coupleBar = document.getElementById('couple-actions-bar');
+        const partnerName = state.role === 'zenox' ? 'Habeeba' : 'Zenox';
+
+        if (state.partnerPresent) {
+          partnerLabel.textContent = partnerName + ' is here';
+          coupleBar.classList.remove('hidden');
+          ensureRemoteCharacter();
+        } else {
+          partnerLabel.textContent = 'Waiting for ' + partnerName;
+          coupleBar.classList.add('hidden');
+          state.holdHands = false;
+          state.hugTogether = false;
+          state.runTogether = false;
+          state.sitTogether = false;
+          syncCoupleButtons();
+          removeRemoteCharacter();
+        }
+      }
+
+      function syncCoupleButtons() {
+        document.getElementById('btn-sit-together').classList.toggle('active', state.sitTogether);
+        document.getElementById('btn-run-together').classList.toggle('active', state.runTogether);
+        document.getElementById('btn-hold-hands').classList.toggle('active', state.holdHands);
+        document.getElementById('btn-hug-together').classList.toggle('active', state.hugTogether);
+      }
+
+      // -------------------------------------------------------
+      // PROCEDURAL WEB AUDIO (OCEAN SURF & GENTLE AMBIENT)
+      // -------------------------------------------------------
+      let audioCtx = null;
+      let masterGain = null;
+      let ambientTimer = null;
+
+      function toggleAmbientAudio() {
+        if (!state.audioOn) {
+          try {
+            if (!audioCtx) {
+              const AudioContext = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AudioContext();
+              masterGain = audioCtx.createGain();
+              masterGain.gain.value = 0.24;
+              masterGain.connect(audioCtx.destination);
+
+              // Filtered noise for soft ocean waves
+              const bufferSize = audioCtx.sampleRate * 3;
+              const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+              const data = noiseBuffer.getChannelData(0);
+              for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+              }
+              const noise = audioCtx.createBufferSource();
+              noise.buffer = noiseBuffer;
+              noise.loop = true;
+
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = 'lowpass';
+              filter.frequency.value = 340;
+
+              const waveGain = audioCtx.createGain();
+              waveGain.gain.value = 0.22;
+
+              // Slow wave swell LFO
+              const lfo = audioCtx.createOscillator();
+              lfo.frequency.value = 0.14;
+              const lfoGain = audioCtx.createGain();
+              lfoGain.gain.value = 0.11;
+              lfo.connect(lfoGain);
+              lfoGain.connect(waveGain.gain);
+
+              noise.connect(filter);
+              filter.connect(waveGain);
+              waveGain.connect(masterGain);
+
+              noise.start();
+              lfo.start();
+            }
+            if (audioCtx.state === 'suspended') {
+              audioCtx.resume();
+            }
+            masterGain.gain.setTargetAtTime(0.24, audioCtx.currentTime, 0.25);
+
+            // Soft warm ambient chords
+            const notes = [261.63, 329.63, 392.0, 493.88, 523.25];
+            let step = 0;
+            clearInterval(ambientTimer);
+            ambientTimer = setInterval(() => {
+              if (!state.audioOn || !audioCtx || audioCtx.state !== 'running') return;
+              const now = audioCtx.currentTime;
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = notes[step % notes.length];
+              step++;
+
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.exponentialRampToValueAtTime(0.045, now + 0.8);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+              osc.connect(g);
+              g.connect(masterGain);
+              osc.start(now);
+              osc.stop(now + 3.5);
+            }, 3200);
+
+            state.audioOn = true;
+            const btn = document.getElementById('btn-audio');
+            btn.textContent = 'Sound: On';
+            btn.classList.add('active');
+            showToast('Ocean waves & gentle music enabled');
+          } catch (_) {
+            showToast('Audio unavailable in this browser');
+          }
+        } else {
+          state.audioOn = false;
+          clearInterval(ambientTimer);
+          if (masterGain && audioCtx) {
+            masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+          }
+          const btn = document.getElementById('btn-audio');
+          btn.textContent = 'Sound: Off';
+          btn.classList.remove('active');
+          showToast('Sound muted');
+        }
+      }
+
+      // -------------------------------------------------------
+      // WEBRTC VOICE CHAT (LOCAL PEER LOOPBACK WHEN AVAILABLE)
+      // -------------------------------------------------------
+      let localVoiceStream = null;
+      let pcA = null;
+      let pcB = null;
+
+      async function stopVoiceChat() {
+        state.voiceOn = false;
+        const btn = document.getElementById('btn-voice');
+        btn.textContent = 'Voice: Off';
+        btn.classList.remove('active');
+
+        if (localVoiceStream) {
+          localVoiceStream.getTracks().forEach((t) => t.stop());
+          localVoiceStream = null;
+        }
+        if (pcA) {
+          pcA.close();
+          pcA = null;
+        }
+        if (pcB) {
+          pcB.close();
+          pcB = null;
+        }
+      }
+
+      async function toggleVoiceChat() {
+        if (state.voiceOn) {
+          await stopVoiceChat();
+          showToast('Voice chat off');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Microphone not supported on this device');
+          return;
+        }
+        try {
+          localVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          if (window.RTCPeerConnection) {
+            pcA = new RTCPeerConnection();
+            pcB = new RTCPeerConnection();
+            pcA.onicecandidate = (e) => e.candidate && pcB.addIceCandidate(e.candidate).catch(() => {});
+            pcB.onicecandidate = (e) => e.candidate && pcA.addIceCandidate(e.candidate).catch(() => {});
+            localVoiceStream.getTracks().forEach((track) => pcA.addTrack(track, localVoiceStream));
+            const offer = await pcA.createOffer();
+            await pcA.setLocalDescription(offer);
+            await pcB.setRemoteDescription(offer);
+            const answer = await pcB.createAnswer();
+            await pcB.setLocalDescription(answer);
+            await pcA.setRemoteDescription(answer);
+          }
+          state.voiceOn = true;
+          const btn = document.getElementById('btn-voice');
+          btn.textContent = 'Voice: On';
+          btn.classList.add('active');
+          showToast('Microphone active for voice chat');
+        } catch (_) {
+          await stopVoiceChat();
+          showToast('Microphone permission denied or unavailable');
+        }
+      }
+
+      // -------------------------------------------------------
+      // THREE.JS REALISTIC BEACH WORLD & TIME-OF-DAY SYSTEM
+      // -------------------------------------------------------
+      const wrap = document.getElementById('canvas-wrap');
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
+      wrap.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0xe69c6c, 0.0082);
+
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 520);
+
+      // Lighting
+      const hemiLight = new THREE.HemisphereLight(0xffd3a6, 0x7a5c43, 1.05);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xffb56b, 2.4);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(2048, 2048);
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 170;
+      const sBound = 36;
+      sunLight.shadow.camera.left = -sBound;
+      sunLight.shadow.camera.right = sBound;
+      sunLight.shadow.camera.top = sBound;
+      sunLight.shadow.camera.bottom = -sBound;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      // Sky Shader (Day, Sunset, Moonlight Night)
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: {
+          uTop: { value: new THREE.Color(0x234373) },
+          uMid: { value: new THREE.Color(0xc95d4c) },
+          uHorizon: { value: new THREE.Color(0xf7b97c) },
+          uBodyDir: { value: new THREE.Vector3(0.2, 0.16, -0.96).normalize() },
+          uBodyColor: { value: new THREE.Color(0xffe0a3) },
+          uStars: { value: 0.0 }
+        },
+        vertexShader: `
+          varying vec3 vDir;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vDir = normalize(wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTop;
+          uniform vec3 uMid;
+          uniform vec3 uHorizon;
+          uniform vec3 uBodyDir;
+          uniform vec3 uBodyColor;
+          uniform float uStars;
+          varying vec3 vDir;
+          void main() {
+            vec3 d = normalize(vDir);
+            float h = clamp(d.y, 0.0, 1.0);
+            vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
+            col = mix(col, uTop, smoothstep(0.25, 0.86, h));
+            float align = max(dot(d, normalize(uBodyDir)), 0.0);
+            col += uBodyColor * pow(align, 85.0) * 1.1;
+            col += uBodyColor * pow(align, 9.0) * 0.22;
+            if (uStars > 0.01) {
+              float seed = fract(sin(dot(floor(d * 280.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+              float st = step(0.9965, seed) * smoothstep(0.1, 0.65, h);
+              col += vec3(0.9, 0.94, 1.0) * st * uStars;
+            }
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(320, 32, 24), skyMat));
+
+      const sunMoonDiscMat = new THREE.MeshBasicMaterial({ color: 0xffe2a6, fog: false });
+      const sunMoonDisc = new THREE.Mesh(new THREE.SphereGeometry(5.4, 20, 20), sunMoonDiscMat);
+      scene.add(sunMoonDisc);
+
+      const TIME_PRESETS = {
+        day: {
+          top: new THREE.Color(0x1b63b8),
+          mid: new THREE.Color(0x66b2e8),
+          horizon: new THREE.Color(0xdcf0fc),
+          body: new THREE.Color(0xfff6da),
+          sunCol: new THREE.Color(0xfff2d2),
+          sunInt: 2.75,
+          hemiSky: new THREE.Color(0xdcf0ff),
+          hemiGround: new THREE.Color(0x8e7256),
+          hemiInt: 1.2,
+          fog: new THREE.Color(0xcce7f6),
+          waterShallow: new THREE.Color(0x21a8aa),
+          waterDeep: new THREE.Color(0x0b3f6b),
+          waterSky: new THREE.Color(0xa0d4f0),
+          waterSun: new THREE.Color(0xfff5d6),
+          fireInt: 1.5,
+          stars: 0.0,
+          elev: 0.56
+        },
+        sunset: {
+          top: new THREE.Color(0x234373),
+          mid: new THREE.Color(0xc95d4c),
+          horizon: new THREE.Color(0xf7b97c),
+          body: new THREE.Color(0xffe0a3),
+          sunCol: new THREE.Color(0xffb56b),
+          sunInt: 2.4,
+          hemiSky: new THREE.Color(0xffd2a6),
+          hemiGround: new THREE.Color(0x6e513b),
+          hemiInt: 1.02,
+          fog: new THREE.Color(0xe69c6c),
+          waterShallow: new THREE.Color(0x249194),
+          waterDeep: new THREE.Color(0x092742),
+          waterSky: new THREE.Color(0xf3ad7e),
+          waterSun: new THREE.Color(0xffe0a3),
+          fireInt: 3.4,
+          stars: 0.08,
+          elev: 0.14
+        },
+        night: {
+          top: new THREE.Color(0x060b18),
+          mid: new THREE.Color(0x10203b),
+          horizon: new THREE.Color(0x223b61),
+          body: new THREE.Color(0xdbe8ff),
+          sunCol: new THREE.Color(0x9cbbe8),
+          sunInt: 0.92,
+          hemiSky: new THREE.Color(0x4b70a6),
+          hemiGround: new THREE.Color(0x171b24),
+          hemiInt: 0.58,
+          fog: new THREE.Color(0x111e33),
+          waterShallow: new THREE.Color(0x14384c),
+          waterDeep: new THREE.Color(0x051120),
+          waterSky: new THREE.Color(0x2a4870),
+          waterSun: new THREE.Color(0xd2e2ff),
+          fireInt: 5.2,
+          stars: 0.95,
+          elev: 0.44
+        }
+      };
+
+      function getAutoTimePhase() {
+        const now = new Date();
+        const h = now.getHours() + now.getMinutes() / 60;
+        if (h >= 6.5 && h < 16.5) return 0.0; // Day
+        if (h >= 16.5 && h < 19.2) return (h - 16.5) / 2.7; // Day -> Sunset
+        if (h >= 19.2 && h < 20.5) return 1.0 + (h - 19.2) / 1.3; // Sunset -> Night
+        if (h >= 5.0 && h < 6.5) return 2.0 - ((h - 5.0) / 1.5) * 2.0; // Night -> Day
+        return 2.0; // Night
+      }
+
+      let currentPhase = getAutoTimePhase();
+      let fireLight = null;
+      let oceanMat = null;
+
+      function applySkyPhase(phase) {
+        const p = Math.max(0, Math.min(2, phase));
+        const a = p < 1 ? TIME_PRESETS.day : TIME_PRESETS.sunset;
+        const b = p < 1 ? TIME_PRESETS.sunset : TIME_PRESETS.night;
+        const t = p < 1 ? p : p - 1;
+
+        skyMat.uniforms.uTop.value.copy(a.top).lerp(b.top, t);
+        skyMat.uniforms.uMid.value.copy(a.mid).lerp(b.mid, t);
+        skyMat.uniforms.uHorizon.value.copy(a.horizon).lerp(b.horizon, t);
+        skyMat.uniforms.uBodyColor.value.copy(a.body).lerp(b.body, t);
+        skyMat.uniforms.uStars.value = THREE.MathUtils.lerp(a.stars, b.stars, t);
+
+        sunMoonDiscMat.color.copy(a.body).lerp(b.body, t);
+        const elev = THREE.MathUtils.lerp(a.elev, b.elev, t);
+        const dir = new THREE.Vector3(0.2, elev, -0.96).normalize();
+        skyMat.uniforms.uBodyDir.value.copy(dir);
+        sunMoonDisc.position.copy(dir).multiplyScalar(170);
+
+        sunLight.position.copy(dir).multiplyScalar(70);
+        sunLight.color.copy(a.sunCol).lerp(b.sunCol, t);
+        sunLight.intensity = THREE.MathUtils.lerp(a.sunInt, b.sunInt, t);
+
+        hemiLight.color.copy(a.hemiSky).lerp(b.hemiSky, t);
+        hemiLight.groundColor.copy(a.hemiGround).lerp(b.hemiGround, t);
+        hemiLight.intensity = THREE.MathUtils.lerp(a.hemiInt, b.hemiInt, t);
+
+        scene.fog.color.copy(a.fog).lerp(b.fog, t);
+
+        if (oceanMat) {
+          oceanMat.uniforms.uShallow.value.copy(a.waterShallow).lerp(b.waterShallow, t);
+          oceanMat.uniforms.uDeep.value.copy(a.waterDeep).lerp(b.waterDeep, t);
+          oceanMat.uniforms.uSky.value.copy(a.waterSky).lerp(b.waterSky, t);
+          oceanMat.uniforms.uSunCol.value.copy(a.waterSun).lerp(b.waterSun, t);
+          oceanMat.uniforms.uSunDir.value.copy(dir);
+        }
+        if (fireLight) {
+          fireLight.intensity = THREE.MathUtils.lerp(a.fireInt, b.fireInt, t);
+        }
+      }
+
+      // Procedural Sand Texture
+      function makeSandTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#dfc198';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 6500; i++) {
+          const x = Math.random() * 512;
+          const y = Math.random() * 512;
+          const bright = Math.random() > 0.5;
+          ctx.fillStyle = bright ? 'rgba(255, 241, 214, 0.14)' : 'rgba(136, 102, 68, 0.12)';
+          ctx.fillRect(x, y, 2, 2);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(34, 24);
+        return tex;
+      }
+
+      function getTerrainHeight(x, z) {
+        const curve = Math.sin(x * 0.032) * 2.2 + Math.cos(x * 0.016) * 1.1;
+        const zRel = z + curve;
+        const slope = (zRel + 9.5) * 0.11;
+        const dune = Math.max(0, zRel - 2.0) * 0.14 * (0.65 + 0.35 * Math.sin(x * 0.09 + 0.5));
+        const ripple = Math.sin(x * 0.18 + z * 0.12) * 0.06;
+        return Math.max(-2.4, Math.min(4.6, slope + dune + ripple));
+      }
+
+      const boardwalkBounds = { minX: -12.6, maxX: -10.4, minZ: -15.5, maxZ: 3.5, y: 0.24 };
+
+      function getGroundY(x, z) {
+        if (x >= boardwalkBounds.minX && x <= boardwalkBounds.maxX && z >= boardwalkBounds.minZ && z <= boardwalkBounds.maxZ) {
+          return boardwalkBounds.y;
+        }
+        return getTerrainHeight(x, z);
+      }
+
+      // Sand Terrain Mesh
+      const sandGeo = new THREE.PlaneGeometry(240, 120, 160, 100);
+      sandGeo.rotateX(-Math.PI / 2);
+      const posAttr = sandGeo.attributes.position;
+      const colArr = new Float32Array(posAttr.count * 3);
+      const dryCol = new THREE.Color(0xe5c89e);
+      const wetCol = new THREE.Color(0x9b7956);
+      const tmpCol = new THREE.Color();
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i) + 8.0;
+        const vy = getTerrainHeight(vx, vz);
+        posAttr.setXYZ(i, vx, vy, vz);
+
+        const wetFactor = THREE.MathUtils.smoothstep(vy, -0.45, 0.22);
+        tmpCol.copy(wetCol).lerp(dryCol, wetFactor);
+        colArr[i * 3] = tmpCol.r;
+        colArr[i * 3 + 1] = tmpCol.g;
+        colArr[i * 3 + 2] = tmpCol.b;
+      }
+      sandGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+      sandGeo.computeVertexNormals();
+
+      const sandMat = new THREE.MeshStandardMaterial({
+        map: makeSandTexture(),
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.02
+      });
+      const sandMesh = new THREE.Mesh(sandGeo, sandMat);
+      sandMesh.receiveShadow = true;
+      scene.add(sandMesh);
+
+      // Animated Ocean Shader
+      oceanMat = new THREE.ShaderMaterial({
+        transparent: true,
+        uniforms: {
+          uTime: { value: 0 },
+          uShallow: { value: new THREE.Color(0x249194) },
+          uDeep: { value: new THREE.Color(0x092742) },
+          uSky: { value: new THREE.Color(0xf3ad7e) },
+          uSunCol: { value: new THREE.Color(0xffe0a3) },
+          uSunDir: { value: new THREE.Vector3(0.2, 0.14, -0.96).normalize() }
+        },
+        vertexShader: `
+          uniform float uTime;
+          varying vec3 vWorldPos;
+          varying float vWave;
+          void main() {
+            vec3 p = position;
+            float w1 = sin(p.z * 0.24 + uTime * 1.75) * 0.22;
+            float w2 = cos(p.x * 0.11 + p.z * 0.16 + uTime * 1.25) * 0.14;
+            float w3 = sin((p.x + p.z) * 0.34 - uTime * 2.1) * 0.06;
+            p.y += w1 + w2 + w3;
+            vWave = w1 + w2;
+            vec4 wp = modelMatrix * vec4(p, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform vec3 uShallow;
+          uniform vec3 uDeep;
+          uniform vec3 uSky;
+          uniform vec3 uSunCol;
+          uniform vec3 uSunDir;
+          varying vec3 vWorldPos;
+          varying float vWave;
+          void main() {
+            vec3 viewDir = normalize(cameraPosition - vWorldPos);
+            float nx = cos(vWorldPos.x * 0.45 + uTime * 1.6) * 0.08;
+            float nz = sin(vWorldPos.z * 0.55 - uTime * 2.2) * 0.12;
+            vec3 n = normalize(vec3(nx, 1.0, nz));
+
+            float depthT = clamp((vWorldPos.z + 24.0) / -55.0, 0.0, 1.0);
+            vec3 baseWater = mix(uShallow, uDeep, depthT);
+
+            float fresnel = pow(1.0 - max(dot(viewDir, n), 0.0), 3.2);
+            vec3 col = mix(baseWater, uSky, clamp(fresnel * 0.72, 0.0, 0.82));
+
+            vec3 refl = reflect(-normalize(uSunDir), n);
+            float spec = pow(max(dot(viewDir, refl), 0.0), 96.0);
+            col += uSunCol * spec * 1.35;
+
+            float shoreFoam = smoothstep(-7.5, -14.5, vWorldPos.z) * (0.5 + 0.5 * sin(vWorldPos.z * 1.6 + uTime * 2.8 + sin(vWorldPos.x * 0.35) * 2.0));
+            float crestFoam = smoothstep(0.24, 0.36, vWave) * 0.55;
+            float foam = clamp(shoreFoam * 0.65 + crestFoam, 0.0, 0.85);
+            col = mix(col, vec3(0.96, 0.97, 0.99), foam);
+
+            float alpha = mix(0.76, 0.96, clamp(depthT * 1.4 + foam * 0.4, 0.0, 1.0));
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+
+      const oceanMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(460, 220, 150, 90).rotateX(-Math.PI / 2),
+        oceanMat
+      );
+      oceanMesh.position.set(0, -0.35, -108);
+      scene.add(oceanMesh);
+
+      // Animated School of 3D Fish Swimming in Ocean & Shallows
+      const fishSchool = [];
+      const fishBodyMat = new THREE.MeshStandardMaterial({ color: 0x3797b8, roughness: 0.32, metalness: 0.15 });
+      const fishFinMat = new THREE.MeshStandardMaterial({ color: 0xf4b679, roughness: 0.42 });
+
+      for (let i = 0; i < 20; i++) {
+        const fg = new THREE.Group();
+        const bGeo = new THREE.SphereGeometry(0.11, 12, 10);
+        bGeo.scale(0.65, 0.85, 2.2);
+        const body = new THREE.Mesh(bGeo, fishBodyMat);
+        body.castShadow = true;
+        fg.add(body);
+
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.18, 6), fishFinMat);
+        tail.rotation.x = -Math.PI / 2;
+        tail.position.z = -0.24;
+        fg.add(tail);
+
+        const fin = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.12, 5), fishFinMat);
+        fin.rotation.x = 0.25;
+        fin.position.set(0, 0.1, -0.02);
+        fg.add(fin);
+
+        const sc = 0.75 + Math.random() * 0.5;
+        fg.scale.setScalar(sc);
+        fg.userData.tail = tail;
+
+        scene.add(fg);
+        fishSchool.push({
+          mesh: fg,
+          cx: -10 + Math.random() * 26,
+          cz: -12.0 - Math.random() * 14.0,
+          rx: 2.2 + Math.random() * 3.6,
+          rz: 1.5 + Math.random() * 2.5,
+          speed: 0.4 + Math.random() * 0.35,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      // Wooden Boardwalk
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6c4930, roughness: 0.85 });
+      const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x472d1c, roughness: 0.88 });
+      for (let z = -15.0; z <= 3.2; z += 0.56) {
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.07, 0.46), woodMat);
+        const gy = getTerrainHeight(-11.5, z);
+        plank.position.set(-11.5, gy + 0.14, z);
+        plank.castShadow = true;
+        plank.receiveShadow = true;
+        scene.add(plank);
+      }
+
+      // Swaying Palm Trees
+      const barkMat = new THREE.MeshStandardMaterial({ color: 0x6b4b35, roughness: 0.9 });
+      const frondMat = new THREE.MeshStandardMaterial({ color: 0x3b6e3c, roughness: 0.72, side: THREE.DoubleSide });
+      const palmCrowns = [];
+
+      function addPalmTree(x, z, height, leanX, leanZ) {
+        const tree = new THREE.Group();
+        const baseY = getTerrainHeight(x, z) - 0.1;
+        tree.position.set(x, baseY, z);
+
+        const segs = 7;
+        for (let i = 0; i < segs; i++) {
+          const t0 = i / segs;
+          const t1 = (i + 1) / segs;
+          const r0 = THREE.MathUtils.lerp(0.24, 0.12, t0);
+          const r1 = THREE.MathUtils.lerp(0.24, 0.12, t1);
+          const segLen = (height / segs) * 1.08;
+          const seg = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, segLen, 10), barkMat);
+          seg.position.set(
+            leanX * t0 * t0 * height,
+            (i + 0.5) * (height / segs),
+            leanZ * t0 * t0 * height
+          );
+          seg.rotation.z = -leanX * t0 * 0.65;
+          seg.rotation.x = leanZ * t0 * 0.65;
+          seg.castShadow = true;
+          tree.add(seg);
+        }
+
+        const crown = new THREE.Group();
+        crown.position.set(leanX * height, height, leanZ * height);
+        const frondCount = 8;
+        for (let f = 0; f < frondCount; f++) {
+          const fg = new THREE.Group();
+          fg.rotation.y = (f / frondCount) * Math.PI * 2;
+          const leafGeo = new THREE.ConeGeometry(0.42, 2.35, 6);
+          leafGeo.scale(1.0, 1.0, 0.12);
+          const leaf = new THREE.Mesh(leafGeo, frondMat);
+          leaf.position.set(0, 0.25, 1.05);
+          leaf.rotation.x = Math.PI * 0.36;
+          leaf.castShadow = true;
+          fg.add(leaf);
+          crown.add(fg);
+        }
+        tree.add(crown);
+        scene.add(tree);
+        palmCrowns.push(crown);
+      }
+
+      [
+        [-8.2, 4.4, 6.2, 0.14, -0.06],
+        [4.8, 5.2, 6.8, -0.12, -0.08],
+        [10.6, 2.4, 5.8, -0.16, 0.04],
+        [-14.5, -1.8, 6.5, 0.18, 0.05],
+        [14.2, -3.5, 6.1, -0.15, 0.06]
+      ].forEach((p) => addPalmTree(...p));
+
+      // Seashells & Starfish on Sand
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0xf6e6d2, roughness: 0.45 });
+      const starMat = new THREE.MeshStandardMaterial({ color: 0xd97d54, roughness: 0.55 });
+      for (let i = 0; i < 16; i++) {
+        const sx = -12 + Math.random() * 24;
+        const sz = -8.5 + Math.random() * 12.5;
+        const sy = getTerrainHeight(sx, sz);
+        if (i % 3 === 0) {
+          const star = new THREE.Group();
+          for (let a = 0; a < 5; a++) {
+            const arm = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.22, 6), starMat);
+            arm.rotation.z = Math.PI / 2;
+            arm.rotation.y = (a / 5) * Math.PI * 2;
+            arm.position.set(Math.cos((a / 5) * Math.PI * 2) * 0.07, 0.02, Math.sin((a / 5) * Math.PI * 2) * 0.07);
+            star.add(arm);
+          }
+          star.position.set(sx, sy + 0.01, sz);
+          scene.add(star);
+        } else {
+          const shell = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8, 0, Math.PI), shellMat);
+          shell.rotation.x = -Math.PI / 2;
+          shell.position.set(sx, sy + 0.02, sz);
+          shell.castShadow = true;
+          scene.add(shell);
+        }
+      }
+
+      // Driftwood Bench for Sitting Together & Watching Sunset
+      const benchPos = new THREE.Vector3(2.8, 0, 2.4);
+      benchPos.y = getTerrainHeight(benchPos.x, benchPos.z);
+      const benchGroup = new THREE.Group();
+      benchGroup.position.copy(benchPos);
+      benchGroup.rotation.y = -0.18;
+
+      const seatPlank = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 0.62), woodMat);
+      seatPlank.position.y = 0.48;
+      seatPlank.castShadow = true;
+      seatPlank.receiveShadow = true;
+      benchGroup.add(seatPlank);
+
+      const backPlank = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 0.07), woodMat);
+      backPlank.position.set(0, 0.74, 0.27);
+      backPlank.rotation.x = -0.14;
+      backPlank.castShadow = true;
+      benchGroup.add(backPlank);
+
+      [-0.9, 0.9].forEach((lx) => {
+        [-0.24, 0.24].forEach((lz) => {
+          const leg = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.48, 0.09), darkWoodMat);
+          leg.position.set(lx, 0.24, lz);
+          leg.castShadow = true;
+          benchGroup.add(leg);
+        });
+      });
+      scene.add(benchGroup);
+
+      // Campfire Pit with Animated Flames & Sparks
+      const firePos = new THREE.Vector3(0.0, 0, 1.4);
+      firePos.y = getTerrainHeight(firePos.x, firePos.z);
+      const fireGroup = new THREE.Group();
+      fireGroup.position.copy(firePos);
+
+      const stoneMat = new THREE.MeshStandardMaterial({ color: 0x56524e, roughness: 0.92 });
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2;
+        const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.15, 0), stoneMat);
+        stone.scale.set(1.2, 0.72, 1.0);
+        stone.position.set(Math.cos(ang) * 0.78, 0.07, Math.sin(ang) * 0.78);
+        stone.rotation.y = ang;
+        stone.castShadow = true;
+        fireGroup.add(stone);
+      }
+
+      for (let l = 0; l < 3; l++) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.85, 8), darkWoodMat);
+        log.position.set(0, 0.12 + l * 0.03, 0);
+        log.rotation.z = Math.PI / 2;
+        log.rotation.y = (l * Math.PI) / 3;
+        log.castShadow = true;
+        fireGroup.add(log);
+      }
+
+      const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9436 });
+      const flames = [];
+      for (let f = 0; f < 5; f++) {
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.56, 8), flameMat);
+        const ang = (f / 5) * Math.PI * 2;
+        fl.position.set(Math.cos(ang) * 0.1, 0.36, Math.sin(ang) * 0.1);
+        fireGroup.add(fl);
+        flames.push(fl);
+      }
+
+      fireLight = new THREE.PointLight(0xff8c38, 3.4, 15, 1.6);
+      fireLight.position.set(0, 0.75, 0);
+      fireGroup.add(fireLight);
+      scene.add(fireGroup);
+
+      // Wooden Love Board ("OUR LITTLE WORLD", "NOVEMBER 13", Quote + Photo Frame)
+      const boardPos = new THREE.Vector3(-3.0, 0, 2.7);
+      boardPos.y = getTerrainHeight(boardPos.x, boardPos.z);
+      const boardGroup = new THREE.Group();
+      boardGroup.position.copy(boardPos);
+      boardGroup.rotation.y = 0.24;
+
+      [-0.88, 0.88].forEach((px) => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 2.05, 10), darkWoodMat);
+        post.position.set(px, 0.98, 0);
+        post.castShadow = true;
+        boardGroup.add(post);
+      });
+
+      const boardCanvas = document.createElement('canvas');
+      boardCanvas.width = 1024;
+      boardCanvas.height = 640;
+      const boardCtx = boardCanvas.getContext('2d');
+      const boardTex = new THREE.CanvasTexture(boardCanvas);
+
+      function renderBoardTexture(imgObj) {
+        const ctx = boardCtx;
+        const w = boardCanvas.width;
+        const h = boardCanvas.height;
+
+        ctx.fillStyle = '#5c3c24';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#9e6f47';
+        ctx.lineWidth = 14;
+        ctx.strokeRect(20, 20, w - 40, h - 40);
+
+        // Left side: Couple Photo Frame
+        const fx = 58;
+        const fy = 82;
+        const fw = 410;
+        const fh = 476;
+        ctx.fillStyle = '#2b1b10';
+        ctx.fillRect(fx - 10, fy - 10, fw + 20, fh + 20);
+
+        if (imgObj && imgObj.complete && imgObj.naturalWidth > 0) {
+          ctx.drawImage(imgObj, fx, fy, fw, fh);
+        } else {
+          ctx.fillStyle = '#3b2618';
+          ctx.fillRect(fx, fy, fw, fh);
+          ctx.fillStyle = '#d8b796';
+          ctx.font = '24px "Poppins", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Couple Photo Frame', fx + fw / 2, fy + fh / 2 - 12);
+          ctx.font = '16px "Poppins", sans-serif';
+          ctx.fillStyle = '#b49272';
+          ctx.fillText('Open Love Board or Photo Booth', fx + fw / 2, fy + fh / 2 + 20);
+        }
+
+        // Right side: Title, Date & Quote
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f8e6d0';
+        ctx.font = 'bold 36px "Playfair Display", Georgia, serif';
+        ctx.fillText('OUR LITTLE WORLD', 506, 138);
+
+        ctx.fillStyle = '#e7aa76';
+        ctx.font = '600 24px "Poppins", sans-serif';
+        ctx.fillText('NOVEMBER 13', 506, 184);
+
+        ctx.strokeStyle = 'rgba(248, 230, 208, 0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(506, 214);
+        ctx.lineTo(954, 214);
+        ctx.stroke();
+
+        ctx.fillStyle = '#f3e5d6';
+        ctx.font = 'italic 25px "Playfair Display", Georgia, serif';
+        const lines = [
+          'Every wave brings a memory,',
+          'every sunset tells our story.',
+          'November 13 — the day',
+          'our forever began.'
+        ];
+        lines.forEach((line, idx) => {
+          ctx.fillText(line, 506, 266 + idx * 42);
+        });
+
+        boardTex.needsUpdate = true;
+      }
+
+      renderBoardTexture(null);
+
+      const boardFaceMat = new THREE.MeshStandardMaterial({ map: boardTex, roughness: 0.72 });
+      const boardPanel = new THREE.Mesh(new THREE.BoxGeometry(2.04, 1.28, 0.09), [
+        darkWoodMat, darkWoodMat, darkWoodMat, darkWoodMat, boardFaceMat, darkWoodMat
+      ]);
+      boardPanel.position.set(0, 1.32, 0.02);
+      boardPanel.castShadow = true;
+      boardGroup.add(boardPanel);
+      scene.add(boardGroup);
+
+      // -------------------------------------------------------
+      // SCULPTED 3D HUMAN FIGURES (EYES, EYEBROWS, NOSE, EARS)
+      // -------------------------------------------------------
+      function createHumanFigure(isFemale) {
+        const root = new THREE.Group();
+        const skinMat = new THREE.MeshStandardMaterial({
+          color: isFemale ? 0xd9a184 : 0xcb9275,
+          roughness: 0.62
+        });
+        const topMat = new THREE.MeshStandardMaterial({
+          color: isFemale ? 0xefe2d4 : 0xf4efe8,
+          roughness: 0.78
+        });
+        const bottomMat = new THREE.MeshStandardMaterial({
+          color: isFemale ? 0xe6d4c1 : 0x2c2927,
+          roughness: 0.82
+        });
+        const hairMat = new THREE.MeshStandardMaterial({
+          color: 0x1b130f,
+          roughness: 0.65
+        });
+        const shoeMat = new THREE.MeshStandardMaterial({
+          color: 0x5b3b24,
+          roughness: 0.78
+        });
+
+        const hipY = 0.88;
+        const pelvis = new THREE.Group();
+        pelvis.position.y = hipY;
+        root.add(pelvis);
+
+        if (isFemale) {
+          const skirtGeo = new THREE.CylinderGeometry(0.15, 0.29, 0.48, 22, 1, true);
+          const skirt = new THREE.Mesh(skirtGeo, bottomMat);
+          skirt.material.side = THREE.DoubleSide;
+          skirt.position.y = -0.22;
+          skirt.castShadow = true;
+          pelvis.add(skirt);
+        } else {
+          const hipMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.15, 0.14, 18), bottomMat);
+          hipMesh.castShadow = true;
+          pelvis.add(hipMesh);
+        }
+
+        const torso = new THREE.Group();
+        torso.position.y = 0.06;
+        pelvis.add(torso);
+
+        const chest = new THREE.Mesh(
+          new THREE.CylinderGeometry(isFemale ? 0.145 : 0.185, isFemale ? 0.125 : 0.155, 0.52, 20),
+          topMat
+        );
+        chest.position.y = 0.26;
+        chest.castShadow = true;
+        torso.add(chest);
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.066, 0.13, 14), skinMat);
+        neck.position.y = 0.57;
+        neck.castShadow = true;
+        torso.add(neck);
+
+        // Head with sculpted nose, eyes, eyebrows, ears, and hair
+        const head = new THREE.Group();
+        head.position.y = 0.73;
+        torso.add(head);
+
+        const cranium = new THREE.Mesh(new THREE.SphereGeometry(isFemale ? 0.152 : 0.162, 24, 20), skinMat);
+        cranium.scale.set(0.92, 1.04, 0.96);
+        cranium.castShadow = true;
+        head.add(cranium);
+
+        const jaw = new THREE.Mesh(new THREE.ConeGeometry(isFemale ? 0.118 : 0.13, 0.135, 18), skinMat);
+        jaw.rotation.x = Math.PI;
+        jaw.scale.set(0.92, 1.0, 0.88);
+        jaw.position.set(0, -0.08, 0.012);
+        jaw.castShadow = true;
+        head.add(jaw);
+
+        // Nose
+        const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.044, 0.03), skinMat);
+        noseBridge.position.set(0, -0.004, 0.148);
+        noseBridge.rotation.x = -0.22;
+        head.add(noseBridge);
+
+        const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.017, 12, 10), skinMat);
+        noseTip.position.set(0, -0.023, 0.16);
+        head.add(noseTip);
+
+        // Eyes & Eyebrows
+        const scleraMat = new THREE.MeshStandardMaterial({ color: 0xfbf8f3, roughness: 0.25 });
+        const irisMat = new THREE.MeshStandardMaterial({ color: isFemale ? 0x4b3222 : 0x382416, roughness: 0.2 });
+        const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0c0907 });
+        const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+        function makeEye(side) {
+          const eg = new THREE.Group();
+          eg.position.set(side * 0.05, 0.022, 0.14);
+          eg.rotation.y = side * 0.2;
+
+          const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.018, 14, 12), scleraMat);
+          sclera.scale.set(1.12, 0.82, 0.65);
+          eg.add(sclera);
+
+          const iris = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 12, 10), irisMat);
+          iris.position.z = 0.0085;
+          eg.add(iris);
+
+          const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 10, 8), pupilMat);
+          pupil.position.z = 0.011;
+          eg.add(pupil);
+
+          const shine = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 8, 8), shineMat);
+          shine.position.set(0.0032, 0.0032, 0.0125);
+          eg.add(shine);
+
+          const brow = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.0065, 0.011), hairMat);
+          brow.position.set(0, 0.023, 0.005);
+          brow.rotation.z = -side * (isFemale ? 0.06 : 0.03);
+          eg.add(brow);
+
+          return { eg, sclera, iris, pupil, shine };
+        }
+
+        const leftEye = makeEye(-1);
+        const rightEye = makeEye(1);
+        head.add(leftEye.eg, rightEye.eg);
+
+        // Ears
+        const innerEarMat = new THREE.MeshStandardMaterial({ color: 0xb78066, roughness: 0.65 });
+        [-1, 1].forEach((side) => {
+          const ear = new THREE.Group();
+          ear.position.set(side * 0.142, 0.004, -0.005);
+          ear.rotation.z = -side * 0.14;
+
+          const outer = new THREE.Mesh(new THREE.SphereGeometry(0.03, 14, 12), skinMat);
+          outer.scale.set(0.45, 1.12, 0.76);
+          outer.castShadow = true;
+          ear.add(outer);
+
+          const inner = new THREE.Mesh(new THREE.SphereGeometry(0.018, 12, 10), innerEarMat);
+          inner.scale.set(0.35, 0.92, 0.6);
+          inner.position.x = -side * 0.004;
+          ear.add(inner);
+
+          head.add(ear);
+        });
+
+        // Hair
+        const hairCap = new THREE.Mesh(
+          new THREE.SphereGeometry(isFemale ? 0.162 : 0.17, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.62),
+          hairMat
+        );
+        hairCap.position.set(0, 0.025, -0.012);
+        hairCap.rotation.x = -0.15;
+        hairCap.castShadow = true;
+        head.add(hairCap);
+
+        let hairCascade = null;
+        if (isFemale) {
+          hairCascade = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.44, 16), hairMat);
+          hairCascade.position.set(0, -0.17, -0.085);
+          hairCascade.rotation.x = 0.14;
+          hairCascade.castShadow = true;
+          head.add(hairCascade);
+        }
+
+        // Arms
+        function makeArm(side) {
+          const arm = new THREE.Group();
+          arm.position.set(side * (isFemale ? 0.175 : 0.22), 0.47, 0);
+
+          const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.038, 0.3, 12), topMat);
+          upper.position.y = -0.14;
+          upper.castShadow = true;
+          arm.add(upper);
+
+          const fore = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.03, 0.28, 12), skinMat);
+          fore.position.y = -0.39;
+          fore.castShadow = true;
+          arm.add(fore);
+
+          const hand = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), skinMat);
+          hand.scale.set(0.85, 1.15, 0.65);
+          hand.position.y = -0.54;
+          hand.castShadow = true;
+          arm.add(hand);
+
+          return arm;
+        }
+
+        const leftArm = makeArm(-1);
+        const rightArm = makeArm(1);
+        torso.add(leftArm, rightArm);
+
+        // Legs
+        function makeLeg(side) {
+          const leg = new THREE.Group();
+          leg.position.set(side * 0.095, -0.04, 0);
+
+          const thigh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.065, 0.052, 0.42, 14),
+            isFemale ? skinMat : bottomMat
+          );
+          thigh.position.y = -0.2;
+          thigh.castShadow = true;
+          leg.add(thigh);
+
+          const calf = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.05, 0.038, 0.4, 14),
+            isFemale ? skinMat : bottomMat
+          );
+          calf.position.y = -0.58;
+          calf.castShadow = true;
+          leg.add(calf);
+
+          const foot = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.055, 0.2), shoeMat);
+          foot.position.set(0, -0.79, 0.04);
+          foot.castShadow = true;
+          leg.add(foot);
+
+          return leg;
+        }
+
+        const leftLeg = makeLeg(-1);
+        const rightLeg = makeLeg(1);
+        pelvis.add(leftLeg, rightLeg);
+
+        root.userData = {
+          pelvis, torso, head, leftArm, rightArm, leftLeg, rightLeg,
+          hairCascade, leftEye, rightEye, isFemale, baseHipY: hipY
+        };
+        return root;
+      }
+
+      function animateFigure(mesh, moving, running, sitting, holdHands, hugging, phase, elapsed) {
+        if (!mesh) return;
+        const {
+          pelvis, torso, head, leftArm, rightArm, leftLeg, rightLeg,
+          hairCascade, leftEye, rightEye, isFemale, baseHipY
+        } = mesh.userData;
+
+        // Blinking
+        const blinkMod = elapsed % 4.3;
+        const open = blinkMod <= 4.14;
+        if (leftEye && rightEye) {
+          leftEye.sclera.scale.y = open ? 0.82 : 0.1;
+          rightEye.sclera.scale.y = open ? 0.82 : 0.1;
+          [leftEye, rightEye].forEach((e) => {
+            e.iris.visible = open;
+            e.pupil.visible = open;
+            e.shine.visible = open;
+          });
+        }
+
+        head.rotation.y = Math.sin(elapsed * 1.1 + phase) * 0.05;
+
+        if (sitting) {
+          pelvis.position.y = THREE.MathUtils.lerp(pelvis.position.y, baseHipY - 0.34, 0.16);
+          torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, -0.06, 0.16);
+          leftLeg.rotation.x = THREE.MathUtils.lerp(leftLeg.rotation.x, -Math.PI * 0.46, 0.16);
+          rightLeg.rotation.x = THREE.MathUtils.lerp(rightLeg.rotation.x, -Math.PI * 0.46, 0.16);
+          leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, -0.22, 0.16);
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.22, 0.16);
+          leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, 0.08, 0.16);
+          rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, -0.08, 0.16);
+          if (hairCascade) hairCascade.rotation.x = 0.08;
+          return;
+        }
+
+        if (hugging) {
+          pelvis.position.y = THREE.MathUtils.lerp(pelvis.position.y, baseHipY, 0.16);
+          torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, 0.08, 0.16);
+          leftLeg.rotation.x = THREE.MathUtils.lerp(leftLeg.rotation.x, 0, 0.16);
+          rightLeg.rotation.x = THREE.MathUtils.lerp(rightLeg.rotation.x, 0, 0.16);
+          leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, -1.15, 0.18);
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -1.15, 0.18);
+          leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, isFemale ? -0.35 : 0.35, 0.18);
+          rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, isFemale ? 0.35 : -0.35, 0.18);
+          if (hairCascade) hairCascade.rotation.x = 0.14;
+          return;
+        }
+
+        const speed = running ? 13.5 : 8.2;
+        const amp = moving ? (running ? 0.85 : 0.52) : 0.0;
+        const swing = moving ? Math.sin(elapsed * speed + phase) * amp : 0;
+
+        pelvis.position.y = THREE.MathUtils.lerp(
+          pelvis.position.y,
+          baseHipY + (moving ? Math.abs(Math.cos(elapsed * speed + phase)) * (running ? 0.055 : 0.025) : 0),
+          0.18
+        );
+        torso.rotation.x = THREE.MathUtils.lerp(torso.rotation.x, moving ? (running ? 0.16 : 0.06) : 0, 0.15);
+        leftLeg.rotation.x = THREE.MathUtils.lerp(leftLeg.rotation.x, swing, 0.22);
+        rightLeg.rotation.x = THREE.MathUtils.lerp(rightLeg.rotation.x, -swing, 0.22);
+
+        if (holdHands) {
+          leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, -swing * 0.4, 0.2);
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, -0.42, 0.2);
+          leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, 0.08, 0.2);
+          rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, 0.28, 0.2);
+        } else {
+          leftArm.rotation.x = THREE.MathUtils.lerp(leftArm.rotation.x, -swing * 0.85, 0.2);
+          rightArm.rotation.x = THREE.MathUtils.lerp(rightArm.rotation.x, swing * 0.85, 0.2);
+          leftArm.rotation.z = THREE.MathUtils.lerp(leftArm.rotation.z, 0.07, 0.2);
+          rightArm.rotation.z = THREE.MathUtils.lerp(rightArm.rotation.z, -0.07, 0.2);
+        }
+
+        if (hairCascade) {
+          hairCascade.rotation.x = 0.14 + (moving ? Math.abs(swing) * 0.25 : 0.03 * Math.sin(elapsed * 2.0));
+        }
+      }
+
+      let localMesh = null;
+      let remoteMesh = null;
+
+      function ensureLocalCharacter() {
+        if (localMesh) return;
+        const isFemale = state.role === 'habeeba';
+        localMesh = createHumanFigure(isFemale);
+        const startX = isFemale ? -0.45 : 0.45;
+        const startZ = 5.8;
+        localPos.pos.set(startX, getGroundY(startX, startZ), startZ);
+        localMesh.position.copy(localPos.pos);
+        localMesh.rotation.y = localPos.rotY;
+        scene.add(localMesh);
+      }
+
+      function ensureRemoteCharacter() {
+        if (!state.partnerPresent || remoteMesh) return;
+        const partnerIsFemale = state.role === 'zenox';
+        remoteMesh = createHumanFigure(partnerIsFemale);
+        const rx = partnerIsFemale ? -0.45 : 0.45;
+        const rz = 5.8;
+        remoteState.pos.set(rx, getGroundY(rx, rz), rz);
+        remoteState.targetPos.copy(remoteState.pos);
+        remoteMesh.position.copy(remoteState.pos);
+        remoteMesh.rotation.y = remoteState.rotY;
+        scene.add(remoteMesh);
+      }
+
+      function removeRemoteCharacter() {
+        if (remoteMesh) {
+          scene.remove(remoteMesh);
+          remoteMesh = null;
+        }
+      }
+
+      // Heart Burst Effect
+      const hearts = [];
+      const heartGeo = new THREE.SphereGeometry(0.08, 10, 10);
+      const heartMat = new THREE.MeshBasicMaterial({ color: 0xf48b78 });
+
+      function spawnHeartBurst(centerVec) {
+        for (let i = 0; i < 12; i++) {
+          const m = new THREE.Mesh(heartGeo, heartMat);
+          m.position.set(
+            centerVec.x + (Math.random() - 0.5) * 0.9,
+            centerVec.y + 1.1 + Math.random() * 0.5,
+            centerVec.z + (Math.random() - 0.5) * 0.9
+          );
+          scene.add(m);
+          hearts.push({
+            mesh: m,
+            vy: 0.9 + Math.random() * 0.7,
+            life: 1.4
+          });
+        }
+      }
+
+      // -------------------------------------------------------
+      // CAMERA, JOYSTICK & KEYBOARD CONTROLS
+      // -------------------------------------------------------
+      const camOrbit = { yaw: 0, pitch: 0.24, dist: 6.2 };
+      const keys = {};
+      const joyVec = { x: 0, y: 0 };
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        keys[e.code] = true;
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          state.isSprinting = true;
+          document.getElementById('btn-sprint').classList.add('active');
+          document.getElementById('btn-sprint').textContent = 'Run: On';
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        keys[e.code] = false;
+        if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          state.isSprinting = false;
+          document.getElementById('btn-sprint').classList.remove('active');
+          document.getElementById('btn-sprint').textContent = 'Run: Off';
+        }
+      });
+
+      // Touch & Mouse Look Drag on 3D Canvas
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let movedDuringDrag = false;
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        if (!state.entered) return;
+        isDragging = true;
+        movedDuringDrag = false;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.hypot(dx, dy) > 4) movedDuringDrag = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        camOrbit.yaw -= dx * 0.0065;
+        camOrbit.pitch = Math.max(0.06, Math.min(0.85, camOrbit.pitch + dy * 0.005));
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        if (!movedDuringDrag && state.entered && localMesh) {
+          // Tap near bench to sit/stand
+          const distToBench = Math.hypot(localPos.pos.x - benchPos.x, localPos.pos.z - benchPos.z);
+          if (distToBench < 2.4) {
+            state.isSitting = !state.isSitting;
+            updateSitButton();
+          }
+        }
+      });
+
+      // Virtual Touch Joystick
+      const joyZone = document.getElementById('joystick-zone');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyPointerId = null;
+
+      function updateJoystick(clientX, clientY) {
+        const rect = joyZone.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        joyVec.x = dx / maxR;
+        joyVec.y = dy / maxR;
+      }
+
+      function resetJoystick() {
+        joyPointerId = null;
+        joyVec.x = 0;
+        joyVec.y = 0;
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      joyZone.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        joyPointerId = e.pointerId;
+        joyZone.setPointerCapture(e.pointerId);
+        updateJoystick(e.clientX, e.clientY);
+      });
+
+      joyZone.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== joyPointerId) return;
+        e.stopPropagation();
+        updateJoystick(e.clientX, e.clientY);
+      });
+
+      joyZone.addEventListener('pointerup', (e) => {
+        if (e.pointerId === joyPointerId) {
+          e.stopPropagation();
+          resetJoystick();
+        }
+      });
+
+      joyZone.addEventListener('pointercancel', resetJoystick);
+
+      function updateSitButton() {
+        const btn = document.getElementById('btn-sit-stand');
+        btn.textContent = state.isSitting ? 'Stand Up' : 'Sit on Bench';
+      }
+
+      document.getElementById('btn-sit-stand').addEventListener('click', () => {
+        state.isSitting = !state.isSitting;
+        if (state.isSitting && localMesh) {
+          localPos.pos.x = benchPos.x + (state.role === 'habeeba' ? -0.42 : 0.42);
+          localPos.pos.z = benchPos.z;
+          localPos.pos.y = getGroundY(localPos.pos.x, localPos.pos.z);
+          localPos.rotY = Math.PI;
+        }
+        updateSitButton();
+      });
+
+      // -------------------------------------------------------
+      // ACCESS GATE, WELCOME BOX & MODALS
+      // -------------------------------------------------------
+      const gateModal = document.getElementById('gate-modal');
+      const welcomeModal = document.getElementById('welcome-modal');
+
+      document.getElementById('gate-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const codeInput = document.getElementById('access-code-input');
+        const errEl = document.getElementById('gate-error');
+        const raw = (codeInput.value || '').trim().toLowerCase();
+
+        if (!ACCESS_MAP[raw]) {
+          errEl.textContent = 'Invalid access code. Please enter your personal code.';
+          return;
+        }
+
+        errEl.textContent = '';
+        const info = ACCESS_MAP[raw];
+        state.role = info.role;
+        state.name = info.name;
+        state.demoPartner = document.getElementById('same-device-demo').checked;
+
+        gateModal.classList.add('hidden');
+
+        const headingEl = document.getElementById('welcome-heading');
+        const msgEl = document.getElementById('welcome-message');
+
+        if (state.role === 'habeeba') {
+          headingEl.textContent = 'Welcome Habeeba';
+          msgEl.textContent =
+            'Welcome to Our Little World, my love. This quiet shoreline was made for us—where gentle waves roll in at your own pace, the sky shifts from bright day to golden sunset and peaceful moonlight, and every memory from November 13 lives beside the wooden board, campfire, and sea.';
+        } else {
+          headingEl.textContent = 'Welcome Zenox';
+          msgEl.textContent =
+            'Welcome to Our Little World, Zenox. Step onto the warm sand and boardwalk of your private coast, watch the changing sky and swimming fish, sit together by the sunset or campfire, and share every moment with Habeeba.';
+        }
+
+        welcomeModal.classList.remove('hidden');
+      });
+
+      document.getElementById('welcome-continue-btn').addEventListener('click', () => {
+        welcomeModal.classList.add('hidden');
+        state.entered = true;
+        document.getElementById('top-hud').classList.remove('hidden');
+        document.getElementById('bottom-hud').classList.remove('hidden');
+
+        ensureLocalCharacter();
+        loadSavedRoomData();
+        setConnectionStatus(true, 'Connected');
+        refreshPresence();
+        broadcastPresence();
+        showToast('Entered Our Little World');
+      });
+
+      // Time Mode Toggle (Auto / Day / Sunset / Night)
+      const TIME_ORDER = ['auto', 'day', 'sunset', 'night'];
+      const TIME_NAMES = {
+        auto: 'Time: Auto',
+        day: 'Time: Day',
+        sunset: 'Time: Sunset',
+        night: 'Time: Night'
+      };
+      const TIME_TARGETS = {
+        day: 0.0,
+        sunset: 1.0,
+        night: 2.0
+      };
+
+      document.getElementById('btn-time').addEventListener('click', () => {
+        const idx = TIME_ORDER.indexOf(state.timeMode);
+        state.timeMode = TIME_ORDER[(idx + 1) % TIME_ORDER.length];
+        const btn = document.getElementById('btn-time');
+        btn.textContent = TIME_NAMES[state.timeMode];
+        btn.classList.toggle('active', state.timeMode !== 'auto');
+        showToast(TIME_NAMES[state.timeMode]);
+      });
+
+      document.getElementById('btn-audio').addEventListener('click', toggleAmbientAudio);
+      document.getElementById('btn-voice').addEventListener('click', toggleVoiceChat);
+
+      document.getElementById('btn-sprint').addEventListener('click', () => {
+        state.isSprinting = !state.isSprinting;
+        const btn = document.getElementById('btn-sprint');
+        btn.textContent = state.isSprinting ? 'Run: On' : 'Run: Off';
+        btn.classList.toggle('active', state.isSprinting);
+      });
+
+      // Couple Action Buttons (only active when partner is present)
+      document.getElementById('btn-sit-together').addEventListener('click', () => {
+        if (!state.partnerPresent) return;
+        state.sitTogether = !state.sitTogether;
+        state.isSitting = state.sitTogether;
+        if (state.sitTogether) {
+          state.hugTogether = false;
+          state.runTogether = false;
+          localPos.pos.x = benchPos.x + (state.role === 'habeeba' ? -0.42 : 0.42);
+          localPos.pos.z = benchPos.z;
+          localPos.pos.y = getGroundY(localPos.pos.x, localPos.pos.z);
+          localPos.rotY = Math.PI;
+          if (remoteMesh) {
+            remoteState.targetPos.set(
+              benchPos.x + (state.role === 'habeeba' ? 0.42 : -0.42),
+              getGroundY(benchPos.x, benchPos.z),
+              benchPos.z
+            );
+            remoteState.targetRotY = Math.PI;
+            remoteState.sitting = true;
+          }
+          spawnHeartBurst(benchPos);
+        }
+        updateSitButton();
+        syncCoupleButtons();
+        broadcastState();
+      });
+
+      document.getElementById('btn-run-together').addEventListener('click', () => {
+        if (!state.partnerPresent) return;
+        state.runTogether = !state.runTogether;
+        state.isSitting = false;
+        if (state.runTogether) {
+          state.hugTogether = false;
+          state.sitTogether = false;
+          if (localMesh) spawnHeartBurst(localPos.pos);
+        }
+        updateSitButton();
+        syncCoupleButtons();
+        broadcastState();
+      });
+
+      document.getElementById('btn-hold-hands').addEventListener('click', () => {
+        if (!state.partnerPresent) return;
+        state.holdHands = !state.holdHands;
+        if (state.holdHands) {
+          state.hugTogether = false;
+          if (localMesh) {
+            const offset = state.role === 'habeeba' ? -0.34 : 0.34;
+            if (remoteMesh) {
+              remoteState.targetPos.set(
+                localPos.pos.x + offset,
+                getGroundY(localPos.pos.x + offset, localPos.pos.z),
+                localPos.pos.z
+              );
+              remoteState.targetRotY = localPos.rotY;
+            }
+            spawnHeartBurst(localPos.pos);
+          }
+        }
+        syncCoupleButtons();
+        broadcastState();
+      });
+
+      document.getElementById('btn-hug-together').addEventListener('click', () => {
+        if (!state.partnerPresent) return;
+        state.hugTogether = !state.hugTogether;
+        state.isSitting = false;
+        if (state.hugTogether) {
+          state.holdHands = false;
+          if (localMesh) {
+            const midX = localPos.pos.x;
+            const midZ = localPos.pos.z;
+            if (remoteMesh) {
+              remoteState.targetPos.set(
+                midX + (state.role === 'habeeba' ? 0.36 : -0.36),
+                getGroundY(midX, midZ),
+                midZ
+              );
+              remoteState.targetRotY = Math.atan2(localPos.pos.x - remoteState.targetPos.x, localPos.pos.z - remoteState.targetPos.z);
+              localPos.rotY = Math.atan2(remoteState.targetPos.x - localPos.pos.x, remoteState.targetPos.z - localPos.pos.z);
+            }
+            spawnHeartBurst(localPos.pos);
+          }
+        }
+        updateSitButton();
+        syncCoupleButtons();
+        broadcastState();
+      });
+
+      // Chat Drawer
+      const chatDrawer = document.getElementById('chat-drawer');
+      document.getElementById('btn-chat').addEventListener('click', () => {
+        state.chatOpen = !state.chatOpen;
+        chatDrawer.classList.toggle('hidden', !state.chatOpen);
+        document.getElementById('btn-chat').classList.toggle('active', state.chatOpen);
+        if (state.chatOpen) renderMessages();
+      });
+      document.getElementById('close-chat-btn').addEventListener('click', () => {
+        state.chatOpen = false;
+        chatDrawer.classList.add('hidden');
+        document.getElementById('btn-chat').classList.remove('active');
+      });
+
+      function renderMessages() {
+        const box = document.getElementById('chat-messages');
+        box.innerHTML = '';
+        if (!state.messages.length) {
+          box.innerHTML = '<p style="font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 16px;">No messages yet. Say hello.</p>';
+          return;
+        }
+        state.messages.forEach((m) => {
+          const mine = m.role === state.role;
+          const div = document.createElement('div');
+          div.className = 'chat-bubble ' + (mine ? 'mine' : 'theirs');
+          div.innerHTML = `<div class="chat-sender">${escapeText(m.sender || 'Partner')}</div><div>${escapeText(m.text)}</div>`;
+          box.appendChild(div);
+        });
+        box.scrollTop = box.scrollHeight;
+      }
+
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('chat-input');
+        const text = (inp.value || '').trim();
+        if (!text) return;
+        inp.value = '';
+        const msg = {
+          id: Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          role: state.role,
+          sender: state.name,
+          text,
+          ts: Date.now()
+        };
+        state.messages.push(msg);
+        state.messages = state.messages.slice(-60);
+        writeStore('messages', state.messages);
+        renderMessages();
+      });
+
+      // Love Board & Photo Upload
+      const boardModal = document.getElementById('board-modal');
+      document.getElementById('btn-board').addEventListener('click', () => boardModal.classList.remove('hidden'));
+      document.getElementById('close-board-btn').addEventListener('click', () => boardModal.classList.add('hidden'));
+
+      function applySharedPhoto(dataUrl) {
+        if (!dataUrl) return;
+        state.photoUrl = dataUrl;
+        const preview = document.getElementById('board-photo-preview');
+        const placeholder = document.getElementById('board-photo-placeholder');
+        preview.src = dataUrl;
+        preview.classList.remove('hidden');
+        placeholder.classList.add('hidden');
+
+        const img = new Image();
+        img.onload = () => renderBoardTexture(img);
+        img.src = dataUrl;
+      }
+
+      document.getElementById('photo-upload-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const url = String(reader.result || '');
+          applySharedPhoto(url);
+          writeStore('photo', url);
+          showToast('Couple photo updated on board');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      // Photo Booth Modal
+      const pbModal = document.getElementById('photobooth-modal');
+      const pbVideo = document.getElementById('pb-video');
+      const pbCanvas = document.getElementById('pb-canvas');
+      const pbPreview = document.getElementById('pb-preview');
+      const pbPlaceholder = document.getElementById('pb-placeholder');
+      const pbTakeBtn = document.getElementById('pb-take-cam');
+      let pbStream = null;
+      let pbDraftUrl = '';
+
+      function stopPbStream() {
+        if (pbStream) {
+          pbStream.getTracks().forEach((t) => t.stop());
+          pbStream = null;
+        }
+        pbVideo.classList.add('hidden');
+        pbTakeBtn.classList.add('hidden');
+      }
+
+      function setPbDraft(url) {
+        pbDraftUrl = url;
+        pbPreview.src = url;
+        pbPreview.classList.remove('hidden');
+        pbPlaceholder.classList.add('hidden');
+      }
+
+      document.getElementById('btn-photobooth').addEventListener('click', () => pbModal.classList.remove('hidden'));
+      document.getElementById('close-photobooth-btn').addEventListener('click', () => {
+        stopPbStream();
+        pbModal.classList.add('hidden');
+      });
+
+      document.getElementById('pb-snap-3d').addEventListener('click', () => {
+        stopPbStream();
+        renderer.render(scene, camera);
+        const w = renderer.domElement.width;
+        const h = renderer.domElement.height;
+        pbCanvas.width = w;
+        pbCanvas.height = h;
+        const ctx = pbCanvas.getContext('2d');
+        ctx.drawImage(renderer.domElement, 0, 0, w, h);
+
+        const cap = (document.getElementById('pb-caption').value || 'Our Little World — November 13').trim();
+        const barH = Math.max(42, Math.round(h * 0.08));
+        ctx.fillStyle = 'rgba(15, 10, 8, 0.62)';
+        ctx.fillRect(0, h - barH, w, barH);
+        ctx.fillStyle = '#fbf4ea';
+        ctx.font = `italic ${Math.max(15, Math.round(h * 0.035))}px "Playfair Display", Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(cap, w / 2, h - Math.round(barH * 0.34));
+
+        setPbDraft(pbCanvas.toDataURL('image/jpeg', 0.86));
+        showToast('3D beach snapshot captured');
+      });
+
+      document.getElementById('pb-toggle-cam').addEventListener('click', async () => {
+        if (pbStream) {
+          stopPbStream();
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Camera not supported');
+          return;
+        }
+        try {
+          pbStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          pbVideo.srcObject = pbStream;
+          pbVideo.classList.remove('hidden');
+          pbPreview.classList.add('hidden');
+          pbPlaceholder.classList.add('hidden');
+          pbTakeBtn.classList.remove('hidden');
+        } catch (_) {
+          showToast('Unable to access camera');
+        }
+      });
+
+      pbTakeBtn.addEventListener('click', () => {
+        if (!pbVideo.srcObject) return;
+        const w = pbVideo.videoWidth || 640;
+        const h = pbVideo.videoHeight || 400;
+        pbCanvas.width = w;
+        pbCanvas.height = h;
+        const ctx = pbCanvas.getContext('2d');
+        ctx.drawImage(pbVideo, 0, 0, w, h);
+
+        const cap = (document.getElementById('pb-caption').value || 'Our Little World — November 13').trim();
+        const barH = Math.max(40, Math.round(h * 0.08));
+        ctx.fillStyle = 'rgba(15, 10, 8, 0.62)';
+        ctx.fillRect(0, h - barH, w, barH);
+        ctx.fillStyle = '#fbf4ea';
+        ctx.font = `italic ${Math.max(15, Math.round(h * 0.036))}px "Playfair Display", Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(cap, w / 2, h - Math.round(barH * 0.34));
+
+        stopPbStream();
+        setPbDraft(pbCanvas.toDataURL('image/jpeg', 0.86));
+        showToast('Camera photo captured');
+      });
+
+      document.getElementById('pb-save-btn').addEventListener('click', () => {
+        if (!pbDraftUrl) {
+          showToast('Capture a photo first');
+          return;
+        }
+        const title = (document.getElementById('pb-caption').value || 'Photo Booth Moment').trim();
+        applySharedPhoto(pbDraftUrl);
+        writeStore('photo', pbDraftUrl);
+
+        state.memories.unshift({
+          title,
+          note: 'Saved from Photo Booth on ' + new Date().toLocaleDateString(),
+          author: state.name,
+          ts: Date.now()
+        });
+        writeStore('memories', state.memories);
+        renderMemories();
+        showToast('Saved to Love Board and Memory Corner');
+      });
+
+      // Game Booth (Couple Quiz) Modal
+      const gbModal = document.getElementById('gamebooth-modal');
+      document.getElementById('btn-gamebooth').addEventListener('click', () => {
+        gbModal.classList.remove('hidden');
+        renderQuiz();
+      });
+      document.getElementById('close-gamebooth-btn').addEventListener('click', () => gbModal.classList.add('hidden'));
+
+      function renderQuiz() {
+        const qDisplay = document.getElementById('quiz-question-display');
+        const mDisplay = document.getElementById('quiz-meta-display');
+        const cBox = document.getElementById('quiz-choices-box');
+        const ansForm = document.getElementById('quiz-answer-form');
+        const countEl = document.getElementById('quiz-count');
+        const histEl = document.getElementById('quiz-history-list');
+
+        countEl.textContent = String(state.quizHistory.length);
+        cBox.innerHTML = '';
+
+        const active = state.activeQuiz;
+        if (active && !active.answer) {
+          qDisplay.textContent = active.question;
+          mDisplay.textContent = 'Asked by ' + active.askedBy;
+          const canAnswer = active.askedByRole !== state.role || state.demoPartner || !state.partnerPresent;
+
+          if (Array.isArray(active.choices) && active.choices.length > 0) {
+            ansForm.classList.add('hidden');
+            active.choices.forEach((choice) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'pill-btn';
+              btn.disabled = !canAnswer;
+              btn.textContent = choice;
+              btn.addEventListener('click', () => submitQuizAnswer(choice));
+              cBox.appendChild(btn);
+            });
+          } else {
+            ansForm.classList.toggle('hidden', !canAnswer);
+            document.getElementById('quiz-answer-input').disabled = !canAnswer;
+          }
+        } else {
+          qDisplay.textContent = 'No question waiting right now. Write one below for your partner.';
+          mDisplay.textContent = '';
+          ansForm.classList.add('hidden');
+        }
+
+        histEl.innerHTML = '';
+        if (!state.quizHistory.length) {
+          histEl.innerHTML = '<p style="font-size: 12px; color: var(--text-muted);">No answered questions yet.</p>';
+        } else {
+          state.quizHistory.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'info-card';
+            card.innerHTML = `
+              <div style="font-weight: 500; color: var(--text-main); margin-bottom: 4px;">${escapeText(item.question)}</div>
+              <div style="color: var(--accent);">Answer from ${escapeText(item.answeredBy || 'Partner')}: <span style="color: var(--text-soft);">${escapeText(item.answer)}</span></div>
+            `;
+            histEl.appendChild(card);
+          });
+        }
+      }
+
+      document.getElementById('quiz-ask-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const qInp = document.getElementById('quiz-ask-input');
+        const cInp = document.getElementById('quiz-choices-input');
+        const question = (qInp.value || '').trim();
+        if (!question) return;
+
+        const choices = (cInp.value || '')
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        qInp.value = '';
+        cInp.value = '';
+
+        state.activeQuiz = {
+          id: String(Date.now()),
+          question,
+          choices,
+          askedBy: state.name,
+          askedByRole: state.role,
+          answer: null,
+          answeredBy: null
+        };
+        writeStore('quiz', { activeQuiz: state.activeQuiz, quizHistory: state.quizHistory });
+        renderQuiz();
+        showToast('Quiz question sent');
+      });
+
+      function submitQuizAnswer(ans) {
+        if (!state.activeQuiz || !ans) return;
+        const done = {
+          ...state.activeQuiz,
+          answer: ans,
+          answeredBy: state.name
+        };
+        state.quizHistory = [done, ...state.quizHistory].slice(0, 30);
+        state.activeQuiz = null;
+        writeStore('quiz', { activeQuiz: null, quizHistory: state.quizHistory });
+        renderQuiz();
+        if (localMesh) spawnHeartBurst(localMesh.position);
+        showToast('Answer saved');
+      }
+
+      document.getElementById('quiz-answer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('quiz-answer-input');
+        const val = (inp.value || '').trim();
+        if (!val) return;
+        inp.value = '';
+        submitQuizAnswer(val);
+      });
+
+      // Memory Corner Modal
+      const memModal = document.getElementById('memories-modal');
+      document.getElementById('btn-memories').addEventListener('click', () => {
+        memModal.classList.remove('hidden');
+        renderMemories();
+      });
+      document.getElementById('close-memories-btn').addEventListener('click', () => memModal.classList.add('hidden'));
+
+      function renderMemories() {
+        const list = document.getElementById('memories-list');
+        list.innerHTML = '';
+        if (!state.memories.length) {
+          list.innerHTML = '<p style="font-size: 12px; color: var(--text-muted);">No memories saved yet.</p>';
+          return;
+        }
+        state.memories.forEach((m) => {
+          const card = document.createElement('div');
+          card.className = 'info-card';
+          card.innerHTML = `
+            <div style="font-weight: 500; color: var(--text-main); margin-bottom: 3px;">${escapeText(m.title)}</div>
+            <div style="color: var(--text-soft); margin-bottom: 4px;">${escapeText(m.note)}</div>
+            <div style="font-size: 10px; color: var(--text-muted);">By ${escapeText(m.author || 'Us')}</div>
+          `;
+          list.appendChild(card);
+        });
+      }
+
+      document.getElementById('memory-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tInp = document.getElementById('memory-title');
+        const nInp = document.getElementById('memory-note');
+        const title = (tInp.value || '').trim();
+        const note = (nInp.value || '').trim();
+        if (!title || !note) return;
+
+        tInp.value = '';
+        nInp.value = '';
+        state.memories.unshift({ title, note, author: state.name, ts: Date.now() });
+        state.memories = state.memories.slice(0, 50);
+        writeStore('memories', state.memories);
+        renderMemories();
+        showToast('Memory saved');
+      });
+
+      // -------------------------------------------------------
+      // REAL-TIME PRESENCE & STATE SYNC
+      // -------------------------------------------------------
+      function loadSavedRoomData() {
+        const savedPhoto = readStore('photo', '');
+        if (savedPhoto) applySharedPhoto(savedPhoto);
+
+        state.messages = readStore('messages', []);
+        renderMessages();
+
+        state.memories = readStore('memories', []);
+        renderMemories();
+
+        const quizData = readStore('quiz', { activeQuiz: null, quizHistory: [] });
+        state.activeQuiz = quizData.activeQuiz || null;
+        state.quizHistory = Array.isArray(quizData.quizHistory) ? quizData.quizHistory : [];
+      }
+
+      function broadcastPresence() {
+        if (!state.entered || !state.role) return;
+        writeStore('presence_' + state.role, {
+          role: state.role,
+          name: state.name,
+          ts: Date.now()
+        });
+      }
+
+      function broadcastState() {
+        if (!state.entered || !state.role) return;
+        writeStore('state_' + state.role, {
+          role: state.role,
+          x: localPos.pos.x,
+          y: localPos.pos.y,
+          z: localPos.pos.z,
+          rotY: localPos.rotY,
+          moving: localPos.moving,
+          running: localPos.running,
+          sitting: state.isSitting,
+          holdHands: state.holdHands,
+          hugTogether: state.hugTogether,
+          runTogether: state.runTogether,
+          ts: Date.now()
+        });
+      }
+
+      function applyRemotePayload(p) {
+        if (!p || !state.role || p.role === state.role) return;
+        remoteState.active = true;
+        remoteState.targetPos.set(p.x, p.y, p.z);
+        remoteState.targetRotY = p.rotY;
+        remoteState.moving = Boolean(p.moving);
+        remoteState.running = Boolean(p.running);
+        remoteState.sitting = Boolean(p.sitting);
+        remoteState.holdHands = Boolean(p.holdHands);
+        remoteState.hugTogether = Boolean(p.hugTogether);
+        remoteState.runTogether = Boolean(p.runTogether);
+        remoteState.lastSeen = Date.now();
+      }
+
+      function refreshPresence() {
+        if (!state.entered || !state.role) return;
+        const partnerRole = state.role === 'zenox' ? 'habeeba' : 'zenox';
+        const pInfo = readStore('presence_' + partnerRole, null);
+        const pState = readStore('state_' + partnerRole, null);
+        const now = Date.now();
+
+        const alive =
+          Boolean(state.demoPartner) ||
+          (pInfo && now - pInfo.ts < 9000) ||
+          (pState && now - pState.ts < 9000);
+
+        if (state.demoPartner && (!pState || now - pState.ts > 2000)) {
+          // Gentle natural presence in solo preview demo mode
+          const dx = localPos.pos.x - (state.role === 'zenox' ? -0.65 : 0.65);
+          const dz = localPos.pos.z;
+          const dist = Math.hypot(dx, dz);
+          const follow = state.holdHands || state.hugTogether || state.runTogether || state.sitTogether || dist > 2.2;
+          const tx = state.hugTogether
+            ? localPos.pos.x + (state.role === 'zenox' ? -0.34 : 0.34)
+            : state.holdHands
+              ? localPos.pos.x + (state.role === 'zenox' ? -0.36 : 0.36)
+              : localPos.pos.x + (state.role === 'zenox' ? -0.75 : 0.75);
+          const tz = localPos.pos.z;
+          const ty = getGroundY(tx, tz);
+
+          remoteState.active = true;
+          remoteState.targetPos.set(tx, ty, tz);
+          remoteState.targetRotY = localPos.rotY;
+          remoteState.moving = follow && localPos.moving;
+          remoteState.running = localPos.running || state.runTogether;
+          remoteState.sitting = state.isSitting || state.sitTogether;
+          remoteState.holdHands = state.holdHands;
+          remoteState.hugTogether = state.hugTogether;
+          remoteState.runTogether = state.runTogether;
+          remoteState.lastSeen = now;
+        } else if (pState && now - pState.ts < 9000) {
+          applyRemotePayload(pState);
+        }
+
+        const wasPresent = state.partnerPresent;
+        state.partnerPresent = Boolean(alive);
+        if (wasPresent !== state.partnerPresent) {
+          updatePartnerUI();
+          if (state.partnerPresent) {
+            const pName = state.role === 'zenox' ? 'Habeeba' : 'Zenox';
+            showToast(pName + ' joined the beach');
+            if (localMesh) spawnHeartBurst(localMesh.position);
+          }
+        }
+      }
+
+      if (bc) {
+        bc.onmessage = (ev) => {
+          const data = ev.data;
+          if (!data || !state.entered || data.sender === state.role) return;
+          if (data.type === 'state_' + (state.role === 'zenox' ? 'habeeba' : 'zenox')) {
+            applyRemotePayload(data.payload);
+            state.partnerPresent = true;
+            updatePartnerUI();
+          } else if (data.type === 'presence_' + (state.role === 'zenox' ? 'habeeba' : 'zenox')) {
+            state.partnerPresent = true;
+            updatePartnerUI();
+          } else if (data.type === 'messages' && Array.isArray(data.payload)) {
+            state.messages = data.payload;
+            if (state.chatOpen) renderMessages();
+          } else if (data.type === 'photo' && typeof data.payload === 'string') {
+            applySharedPhoto(data.payload);
+          } else if (data.type === 'quiz' && data.payload) {
+            state.activeQuiz = data.payload.activeQuiz || null;
+            state.quizHistory = Array.isArray(data.payload.quizHistory) ? data.payload.quizHistory : [];
+            if (!gbModal.classList.contains('hidden')) renderQuiz();
+          } else if (data.type === 'memories' && Array.isArray(data.payload)) {
+            state.memories = data.payload;
+            if (!memModal.classList.contains('hidden')) renderMemories();
+          }
+        };
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (!e.key || !e.key.startsWith(STORAGE_PREFIX) || !state.entered) return;
+        const shortKey = e.key.slice(STORAGE_PREFIX.length);
+        if (shortKey.startsWith('state_') || shortKey.startsWith('presence_')) {
+          refreshPresence();
+        } else if (shortKey === 'messages') {
+          state.messages = readStore('messages', []);
+          if (state.chatOpen) renderMessages();
+        } else if (shortKey === 'photo') {
+          const p = readStore('photo', '');
+          if (p) applySharedPhoto(p);
+        } else if (shortKey === 'quiz') {
+          const q = readStore('quiz', { activeQuiz: null, quizHistory: [] });
+          state.activeQuiz = q.activeQuiz || null;
+          state.quizHistory = Array.isArray(q.quizHistory) ? q.quizHistory : [];
+          if (!gbModal.classList.contains('hidden')) renderQuiz();
+        } else if (shortKey === 'memories') {
+          state.memories = readStore('memories', []);
+          if (!memModal.classList.contains('hidden')) renderMemories();
+        }
+      });
+
+      setInterval(() => {
+        if (!state.entered) return;
+        broadcastPresence();
+        broadcastState();
+        refreshPresence();
+      }, 900);
+
+      // -------------------------------------------------------
+      // RESIZE & ANIMATION LOOP
+      // -------------------------------------------------------
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      const clock = new THREE.Clock();
+      let lastSyncTick = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const elapsed = clock.getElapsedTime();
+
+        // Update time-of-day sky & lighting
+        const targetPhase = state.timeMode === 'auto' ? getAutoTimePhase() : TIME_TARGETS[state.timeMode];
+        currentPhase = THREE.MathUtils.lerp(currentPhase, targetPhase, Math.min(1, dt * 2.4));
+        applySkyPhase(currentPhase);
+
+        if (oceanMat) oceanMat.uniforms.uTime.value = elapsed;
+
+        // Animate school of fish
+        fishSchool.forEach((f) => {
+          const a = elapsed * f.speed + f.phase;
+          const na = a + 0.05;
+          const fx = f.cx + Math.cos(a) * f.rx;
+          const fz = f.cz + Math.sin(a) * f.rz;
+          const nx = f.cx + Math.cos(na) * f.rx;
+          const nz = f.cz + Math.sin(na) * f.rz;
+          const bedY = getTerrainHeight(fx, fz);
+          const surfY = -0.35 + Math.sin(fz * 0.24 + elapsed * 1.75) * 0.22;
+          f.mesh.position.set(fx, Math.max(bedY + 0.14, surfY - 0.14), fz);
+          f.mesh.rotation.y = Math.atan2(nx - fx, nz - fz);
+          if (f.mesh.userData.tail) {
+            f.mesh.userData.tail.rotation.y = Math.sin(elapsed * 12 + f.phase) * 0.35;
+          }
+        });
+
+        // Sway palm crowns & flicker campfire
+        palmCrowns.forEach((c, idx) => {
+          c.rotation.z = Math.sin(elapsed * 1.15 + idx) * 0.035;
+          c.rotation.x = Math.cos(elapsed * 0.95 + idx * 0.7) * 0.025;
+        });
+
+        flames.forEach((fl, idx) => {
+          const flicker = 0.8 + Math.sin(elapsed * 14 + idx * 2.1) * 0.25;
+          fl.scale.set(1.0, flicker, 1.0);
+          fl.position.y = 0.34 + flicker * 0.05;
+        });
+
+        // Update hearts
+        for (let i = hearts.length - 1; i >= 0; i--) {
+          const h = hearts[i];
+          h.life -= dt;
+          h.mesh.position.y += h.vy * dt;
+          h.mesh.scale.setScalar(Math.max(0.01, h.life / 1.4));
+          if (h.life <= 0) {
+            scene.remove(h.mesh);
+            hearts.splice(i, 1);
+          }
+        }
+
+        // Local Character Movement
+        if (state.entered && localMesh) {
+          let moveX = joyVec.x;
+          let moveZ = joyVec.y;
+          if (keys['KeyA'] || keys['ArrowLeft']) moveX -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) moveX += 1;
+          if (keys['KeyW'] || keys['ArrowUp']) moveZ -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) moveZ += 1;
+
+          const len = Math.hypot(moveX, moveZ);
+          if (len > 0.08) {
+            const nx = moveX / Math.max(1, len);
+            const nz = moveZ / Math.max(1, len);
+            if (state.isSitting || state.sitTogether) {
+              state.isSitting = false;
+              state.sitTogether = false;
+              updateSitButton();
+              syncCoupleButtons();
+            }
+
+            const cosY = Math.cos(camOrbit.yaw);
+            const sinY = Math.sin(camOrbit.yaw);
+            const worldDx = nx * cosY + nz * sinY;
+            const worldDz = -nx * sinY + nz * cosY;
+
+            const running = state.isSprinting || state.runTogether;
+            const speed = running ? 6.4 : 3.2;
+
+            localPos.pos.x = Math.max(-24, Math.min(24, localPos.pos.x + worldDx * speed * dt));
+            localPos.pos.z = Math.max(-14.5, Math.min(13.5, localPos.pos.z + worldDz * speed * dt));
+            localPos.pos.y = getGroundY(localPos.pos.x, localPos.pos.z);
+
+            const targetYaw = Math.atan2(worldDx, worldDz);
+            let diff = targetYaw - localPos.rotY;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            localPos.rotY += diff * Math.min(1, dt * 12);
+
+            localPos.moving = true;
+            localPos.running = running;
+          } else {
+            localPos.moving = false;
+            localPos.running = false;
+          }
+
+          localMesh.position.copy(localPos.pos);
+          localMesh.rotation.y = localPos.rotY;
+          animateFigure(
+            localMesh,
+            localPos.moving,
+            localPos.running,
+            state.isSitting || state.sitTogether,
+            state.holdHands,
+            state.hugTogether,
+            0,
+            elapsed
+          );
+
+          // Show Sit / Stand prompt near bench
+          const sitPrompt = document.getElementById('sit-prompt');
+          const nearBench = Math.hypot(localPos.pos.x - benchPos.x, localPos.pos.z - benchPos.z) < 2.3;
+          sitPrompt.classList.toggle('hidden', !nearBench);
+
+          // Proximity heart burst when both characters meet
+          if (state.partnerPresent && remoteMesh && !localPos.moving && !remoteState.moving) {
+            const dist = localPos.pos.distanceTo(remoteState.pos);
+            if (dist < 1.15 && elapsed - state.lastHeartTime > 5.5) {
+              state.lastHeartTime = elapsed;
+              spawnHeartBurst(localPos.pos);
+            }
+          }
+
+          if (elapsed - lastSyncTick > 0.12) {
+            lastSyncTick = elapsed;
+            broadcastState();
+          }
+        }
+
+        // Remote Character Interpolation
+        if (state.partnerPresent && remoteMesh && remoteState.active) {
+          remoteState.pos.lerp(remoteState.targetPos, Math.min(1, dt * 10));
+          remoteState.pos.y = getGroundY(remoteState.pos.x, remoteState.pos.z);
+          remoteMesh.position.copy(remoteState.pos);
+
+          let rDiff = remoteState.targetRotY - remoteState.rotY;
+          while (rDiff > Math.PI) rDiff -= Math.PI * 2;
+          while (rDiff < -Math.PI) rDiff += Math.PI * 2;
+          remoteState.rotY += rDiff * Math.min(1, dt * 10);
+          remoteMesh.rotation.y = remoteState.rotY;
+
+          animateFigure(
+            remoteMesh,
+            remoteState.moving,
+            remoteState.running,
+            remoteState.sitting,
+            remoteState.holdHands,
+            remoteState.hugTogether,
+            1.4,
+            elapsed
+          );
+        }
+
+        // Camera Follow
+        const focus = localMesh ? localPos.pos : new THREE.Vector3(0, 0.8, 3.2);
+        const horizDist = Math.cos(camOrbit.pitch) * camOrbit.dist;
+        const vertDist = Math.sin(camOrbit.pitch) * camOrbit.dist;
+        const camX = focus.x + Math.sin(camOrbit.yaw) * horizDist;
+        const camZ = focus.z + Math.cos(camOrbit.yaw) * horizDist;
+        const minCamY = getGroundY(camX, camZ) + 0.55;
+        const camY = Math.max(minCamY, focus.y + 1.15 + vertDist);
+
+        camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 10));
+        camera.lookAt(focus.x, focus.y + 1.05, focus.z);
+
+        renderer.render(scene, camera);
+      }
+
+      applySkyPhase(currentPhase);
+      animate();
+    })();
+  </script>
+</body>
+</html>
